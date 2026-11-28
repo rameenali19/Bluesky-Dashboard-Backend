@@ -21,9 +21,7 @@ async function batchProcessor(event: any[]) {
   const deletePostArr: DeleteArr[] = [];
   const deleteLikeArr: DeleteArr[] = [];
   const deleteRepostArr: DeleteArr[] = [];
-  const uri: any[] = [];
-  let extraPostArr: PostArr[] = [];
-  let filteredArr: PostArr[] = [];
+  const extraPostArr: PostArr[] = [];
 
   for (const evt of event) {
     try {
@@ -125,29 +123,32 @@ async function batchProcessor(event: any[]) {
     }
   }
 
-  //Inserting all extra post's (from likes and reposts) post_uri inside uri
-  for (const post of extraPostArr) {
-    uri.push(post.post_uri);
-  }
 
-  //removing duplicate uri from the uri
-  let uniqueUri = [...new Set(uri)];
+  const uniqueExtraPosts = new Map<string, PostArr>();
 
   for (const post of extraPostArr) {
-    let postUri: string;
-    for (const uri1 of uniqueUri) {
-      if (post.post_uri === uri1) {
-        filteredArr.push(post);
-        postUri = uri1;
-      }
+    if (!uniqueExtraPosts.has(post.post_uri)) {
+      uniqueExtraPosts.set(post.post_uri, post);
     }
-    uniqueUri = uniqueUri.filter((uri2) => uri2 != postUri)
   }
+
+  let filteredArr = [...uniqueExtraPosts.values()];
+
 
   for (const post of postArr) {
-    filteredArr = filteredArr.filter((post1) => post1.post_uri !== post.post_uri)
+    filteredArr = filteredArr.filter(
+      (post1) => post1.post_uri !== post.post_uri
+    )
   }
-  const finalPostArr = [...filteredArr, ...postArr];
+
+  const combinesArray = [...filteredArr, ...postArr];
+  const uniquePost = new Map<string, PostArr>();
+
+  for (const c of combinesArray) {
+    const key = `${c.user_id}:${c.record_key}`
+    uniquePost.set(key, c);
+  }
+  const finalPostArr = [...uniquePost.values()];
 
 
   if (userArr.length !== 0) {

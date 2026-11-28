@@ -24,10 +24,10 @@ const worker = new Worker("postsQueue", async (job) => {
   try {
     await session.withTransaction(async () => {
 
-      await postsHandler(posts, session);
+      const postsInserted = await postsHandler(posts, session);
       console.log("Posts collection updated");
 
-      await statsHandler("posts", posts.length, session);
+      await statsHandler("posts", postsInserted, session);
       console.log("Stats collection updated");
 
       await activityHandler(posts, "posts", session);

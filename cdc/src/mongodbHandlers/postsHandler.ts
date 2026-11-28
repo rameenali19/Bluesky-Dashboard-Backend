@@ -12,7 +12,7 @@ interface Posts {
 
 async function postsHandler(posts: any[], session: ClientSession) {
 
-  if (!posts.length) return;
+  if (!posts.length) return 0;
 
   try {
     const operations = posts.map((p) => ({

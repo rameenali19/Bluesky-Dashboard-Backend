@@ -29,7 +29,7 @@ async function interactionPostsHandler(data: any[], session: ClientSession,
 
     const posts = await fetchingPosts(uniqueUri);
 
-    const insertedPosts: number | undefined = await postsHandler(posts, session);
+    const insertedPosts = await postsHandler(posts, session);
 
     if (insertedPosts) {
       await statsHandler("posts", insertedPosts, session)

@@ -33,7 +33,9 @@ async function postsHandler(posts: any[], session: ClientSession) {
       }
     }))
 
-    await db.collection<Posts>("posts").bulkWrite(operations, { session });
+    const result = await db.collection<Posts>("posts").bulkWrite(operations, { session });
+
+    return result.upsertedCount;
   }
   catch (error) {
     console.log("Cannot handle post insertion in mongdb", error);

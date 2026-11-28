@@ -2,6 +2,7 @@ import db from "../databaseConfig/mongoConfig.js";
 import { ClientSession } from "mongodb";
 import fetchingPosts from "../postgresHandler/fetchingPosts.js";
 import postsHandler from "./postsHandler.js";
+import statsHandler from "./statsHandler.js";
 
 interface Posts {
   _id: string,
@@ -12,7 +13,7 @@ interface Posts {
   updated_at: Date
 }
 
-async function interactionPostsHandler(data: any[], session: ClientSession, 
+async function interactionPostsHandler(data: any[], session: ClientSession,
   table: "like_count" | "repost_count") {
 
   if (!data.length) return;
@@ -28,7 +29,11 @@ async function interactionPostsHandler(data: any[], session: ClientSession,
 
     const posts = await fetchingPosts(uniqueUri);
 
-    await postsHandler(posts, session);
+    const insertedPosts: number | undefined = await postsHandler(posts, session);
+
+    if (insertedPosts) {
+      await statsHandler("posts", insertedPosts, session)
+    }
 
     const countMap = new Map<string, number>();
 

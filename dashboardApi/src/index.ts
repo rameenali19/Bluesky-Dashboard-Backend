@@ -6,6 +6,7 @@ import { PORT } from './config/evn.js'
 
 const app = new Hono()
 
+//Middleware
 app.use("*", logger);
 app.use("*", cors);
 

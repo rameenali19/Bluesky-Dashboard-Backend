@@ -1,5 +1,6 @@
 import { cors } from "hono/cors";
+import { CORS_ORIGIN } from "../config/evn.js";
 
 export default cors({
-  origin: 'http://localhost:5173'
+  origin: CORS_ORIGIN
 })

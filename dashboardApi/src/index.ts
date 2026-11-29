@@ -1,7 +1,10 @@
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
+import logger from './middleware/logger.js'
 
 const app = new Hono()
+
+app.use("*", logger);
 
 app.get('/', (c) => {
   return c.text('Hello Hono!')

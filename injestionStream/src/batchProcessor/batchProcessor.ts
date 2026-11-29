@@ -106,17 +106,17 @@ async function batchProcessor(event: any[]) {
         }
       }
 
-      const historyData = {
-        user_id: evt.did,
-        cursor: evt.seq,
-        event_time: evt.time,
-        event_type: 'commit',
-        collection_name: evt.commit.collection,
-        operation: evt.commit.operation,
-        record_key: evt.commit.rkey,
-        event_data: JSON.stringify(evt)
-      }
-      historyArr.push(historyData);
+      // const historyData = {
+      //   user_id: evt.did,
+      //   cursor: evt.seq,
+      //   event_time: evt.time,
+      //   event_type: 'commit',
+      //   collection_name: evt.commit.collection,
+      //   operation: evt.commit.operation,
+      //   record_key: evt.commit.rkey,
+      //   event_data: JSON.stringify(evt)
+      // }
+      // historyArr.push(historyData);
     }
     catch (error) {
       console.log("Error in data insertion: ", error);
@@ -183,13 +183,13 @@ async function batchProcessor(event: any[]) {
     });
   }
 
-  if (historyArr.length !== 0) {
-    await pRetry(() => jetstreamEventhandler(historyArr), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
-    });
-  }
+  // if (historyArr.length !== 0) {
+  //   await pRetry(() => jetstreamEventhandler(historyArr), {
+  //     retries: 5,
+  //     minTimeout: 500,
+  //     factor: 2
+  //   });
+  // }
 
   if (deleteLikeArr.length !== 0) {
     await pRetry(() => deleteEventHandler(deleteLikeArr, 'like'), {

@@ -1,25 +1,26 @@
-// import { serve } from '@hono/node-server'
-// import { Hono } from 'hono'
-// import logger from './middleware/logger.js'
-// import cors from './middleware/cors.js'
-// import { PORT } from './config/evn.js'
 
-// const app = new Hono()
+ // import { serve } from '@hono/node-server'
+ // import { Hono } from 'hono'
+ // import logger from './middleware/logger.js'
+ // import cors from './middleware/cors.js'
+ // import { PORT } from './config/evn.js'
 
-// //Middleware
-// app.use("*", logger);
-// app.use("*", cors);
+ // const app = new Hono()
 
-// app.get('/', (c) => {
-//   return c.text('Hello Hono!')
-// })
+ // //Middleware
+ // app.use("*", logger);
+ // app.use("*", cors);
 
-// serve({
-//   fetch: app.fetch,
-//   port: PORT
-// }, (info) => {
-//   console.log(`Server is running on http://localhost:${info.port}`)
-// })
+ // app.get('/', (c) => {
+ //   return c.text('Hello Hono!')
+ // })
+
+ // serve({
+ //   fetch: app.fetch,
+ //   port: PORT
+ // }, (info) => {
+ //   console.log(`Server is running on http://localhost:${info.port}`)
+ // })
 
 
 
@@ -30,12 +31,16 @@
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { Queue } from "bullmq";
+import cors from "./middleware/cors.js";
 
-import mongo from "./config/mongodb.js";
+import db from "./config/mongodb.js";
 import postgres from "./config/postgresql.js";
 import redis from "./config/redis.js";
 
 const app = new Hono();
+
+// Middleware
+app.use("*", cors);
 
 // BullMQ queues
 const postsQueue = new Queue("postsQueue", { connection: redis });
@@ -43,55 +48,58 @@ const likesQueue = new Queue("likesQueue", { connection: redis });
 const repostsQueue = new Queue("repostsQueue", { connection: redis });
 
 app.get("/api/dashboard", async (c) => {
+  console.log("Dashboard API route called");
+
   try {
     // 1. Dashboard statistics
-    const stats = await mongo.collection("dashboard_stats").findOne({});
+    const stats = await db.collection("dashboard_stats").findOne({});
 
     // 2. Activity per minute
-    const activity = await mongo.collection("activity")
+    const activity = await db.collection("activity_per_minute")
       .find({})
       .sort({ timestamp: -1 })
       .limit(60)
       .toArray();
 
     // 3. Trending keywords
-    const keywords = await mongo.collection("keywords")
+    const keywords = await db.collection("trending_keywords")
       .find({})
       .toArray();
 
     // 4. Trending hashtags
-    const hashtags = await mongo.collection("hashtags")
+    const hashtags = await db.collection("trending_hashtags")
       .find({})
       .toArray();
 
     // 5. Top posts
-    const topPosts = await mongo.collection("posts")
+    const topPosts = await db.collection("posts")
       .find({})
       .sort({ engagement_count: -1 })
       .limit(10)
       .toArray();
 
     // 6. Most liked post
-    const mostLikedPost = await mongo.collection("posts")
+    const mostLikedPost = await db.collection("posts")
       .find({})
       .sort({ like_count: -1 })
       .limit(1)
       .toArray();
 
     // 7. Most reposted post
-    const mostRepostedPost = await mongo.collection("posts")
+    const mostRepostedPost = await db.collection("posts")
       .find({})
       .sort({ repost_count: -1 })
       .limit(1)
       .toArray();
 
-    // 8. Unsynced PostgreSQL rows
+    // 8. Unsynced PostgreSQL posts
     const unsynced = await postgres.query(`
       SELECT COUNT(*) AS total
       FROM posts
-      WHERE last_synced_at IS NULL
-         OR last_synced_at < last_updated
+      WHERE mongodb_synced_at IS NULL
     `);
+
+    const unsyncedRows = Number(unsynced.rows[0].total);
 
     // 9. Last Jetstream sequence
     const sequence = await postgres.query(`
@@ -102,17 +110,17 @@ app.get("/api/dashboard", async (c) => {
 
     // 10. MongoDB collection counts
     const collectionNames = [
+      "dashboard_stats",
+      "trending_keywords",
+      "trending_hashtags",
       "posts",
-      "users",
-      "hashtags",
-      "keywords",
-      "activity"
+      "activity_per_minute"
     ];
 
     const collectionCounts = await Promise.all(
       collectionNames.map(async (name) => ({
         collection: name,
-        count: await mongo.collection(name).countDocuments()
+        count: await db.collection(name).countDocuments()
       }))
     );
 
@@ -146,7 +154,7 @@ app.get("/api/dashboard", async (c) => {
       topPosts,
       mostLikedPost: mostLikedPost[0] ?? null,
       mostRepostedPost: mostRepostedPost[0] ?? null,
-      unsyncedRows: Number(unsynced.rows[0].total),
+      unsyncedRows,
       lastSequence: sequence.rows[0]?.last_cursor ?? null,
       collectionCounts,
       queues
@@ -156,7 +164,7 @@ app.get("/api/dashboard", async (c) => {
     console.error("Dashboard API error:", error);
 
     return c.json({
-      error: "Failed to retrieve dashboard data"
+      error: error instanceof Error ? error.message : String(error)
     }, 500);
   }
 });
@@ -164,5 +172,6 @@ app.get("/api/dashboard", async (c) => {
 serve({
   fetch: app.fetch,
   port: 3000
+}, (info) => {
+  console.log(`Server is running on http://localhost:${info.port}`);
 });
-

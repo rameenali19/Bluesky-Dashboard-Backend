@@ -23,7 +23,7 @@ async function fetchUnsyncedLikes() {
             FROM likes l
             JOIN posts p ON p.post_uri = l.target_post_uri AND p.deleted = false
             )
-            LIMIT 500 )
+            LIMIT 10 )
             RETURNING *`)
 
     return likes.rows;

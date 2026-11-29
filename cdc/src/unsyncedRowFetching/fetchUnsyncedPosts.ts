@@ -20,7 +20,7 @@ async function fetchUnsyncedPosts() {
             OR
             queued_at < NOW() - INTERVAL '5 minutes')
             ORDER BY postgres_updated
-            LIMIT 500 )
+            LIMIT 10 )
             RETURNING *
       `)
 

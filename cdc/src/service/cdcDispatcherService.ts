@@ -5,7 +5,7 @@ import repostsJob from '../jobs/repostsJob.js';
 
 async function cdcDispatcherService() {
 
-  cron.schedule('*/10 * * * * *', async () => {
+  cron.schedule('*/2 * * * *', async () => {
 
     postsJob().catch((error) => {
       console.log("postsJob failed: ", error);

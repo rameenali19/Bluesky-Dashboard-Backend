@@ -4,21 +4,21 @@ class PipelineController {
 
   async getDocumentCount() {
 
-    const result = PiplineService.getDocumentCount();
+    const result = await PiplineService.getDocumentCount();
     return result;
 
   };
 
   async getUnsyncedRows() {
 
-    const result = PiplineService.getUnsyncedRows();
+    const result = await PiplineService.getUnsyncedRows();
     return result;
 
   };
 
   async getLastSeq() {
 
-    const result = PiplineService.getLastSeq();
+    const result = await PiplineService.getLastSeq();
     return result;
 
   };

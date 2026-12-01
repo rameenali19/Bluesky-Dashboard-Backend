@@ -4,42 +4,42 @@ class StatsController {
 
   async getDashboardStats() {
 
-    const result = StatsService.getDashboardStats();
+    const result = await StatsService.getDashboardStats();
     return result;
 
   };
 
   async getMostLikedPosts() {
 
-    const result = StatsService.getMostLikedPosts();
+    const result = await StatsService.getMostLikedPosts();
     return result;
 
   };
 
   async getMostRepostedPosts() {
 
-    const result = StatsService.getMostRepostedPosts();
+    const result = await StatsService.getMostRepostedPosts();
     return result;
 
   };
 
   async getActivityPerMinute() {
 
-    const result = StatsService.getActivityPerMinute();
+    const result = await StatsService.getActivityPerMinute();
     return result;
 
   };
 
   async getKeywords() {
 
-    const result = StatsService.getKeywords();
+    const result = await StatsService.getKeywords();
     return result;
 
   };
 
   async getHashtags() {
 
-    const result = StatsService.getHashtags();
+    const result = await StatsService.getHashtags();
     return result;
 
   };

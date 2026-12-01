@@ -6,7 +6,7 @@ const pipelineRoute = new Hono();
 //Getting all document's count from mongodb
 pipelineRoute.get('/document-count', async (c) => {
 
-  const result = PipelineController.getDocumentCount();
+  const result = await PipelineController.getDocumentCount();
   return c.json(result);
 
 });
@@ -14,7 +14,7 @@ pipelineRoute.get('/document-count', async (c) => {
 //Getting all unsynced rows count from postgresql
 pipelineRoute.get('/unsynced-count', async (c) => {
 
-  const result = PipelineController.getUnsyncedRows();
+  const result = await PipelineController.getUnsyncedRows();
   return c.json(result);
 
 });
@@ -22,7 +22,7 @@ pipelineRoute.get('/unsynced-count', async (c) => {
 //Getting last sequence value from postgresql
 pipelineRoute.get('/last-seq', async (c) => {
 
-  const result = PipelineController.getLastSeq();
+  const result = await PipelineController.getLastSeq();
   return c.json(result);
 
 });

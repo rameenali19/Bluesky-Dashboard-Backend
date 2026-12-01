@@ -39,7 +39,7 @@ class StatsService {
       .limit(60)
       .toArray();
 
-    return result;
+    return result.reverse;
   };
 
   async getKeywords() {

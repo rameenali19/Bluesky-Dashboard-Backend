@@ -14,4 +14,4 @@ class PipelineController {
 
 }
 
-export default PipelineController;
+export default new PipelineController();

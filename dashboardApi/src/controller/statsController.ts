@@ -26,4 +26,4 @@ class StatsController {
 
 };
 
-export default StatsController;
+export default new StatsController();

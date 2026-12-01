@@ -4,8 +4,15 @@ import db from "../config/mongodb.js";
 class PipelineService {
 
   async getDocumentCount() {
+    const posts = await db.collection("posts").countDocuments({});
+    const dashboard = await db.collection("dashboard_stats").countDocuments({});
+    const hashtags = await db.collection("trending_hashtags").countDocuments({});
+    const keywords = await db.collection("trending_keywords").countDocuments({});
+    const activity = await db.collection("activity_per_minute").countDocuments({});
 
-
+    return {
+      posts, dashboard, hashtags, keywords, activity
+    }
 
   };
 

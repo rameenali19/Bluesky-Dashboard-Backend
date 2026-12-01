@@ -4,6 +4,9 @@ class StatsService {
 
   async getDashboardStats() {
 
+    const result = await db.collection("dashboard_stats").findOne({});
+    return result;
+
   };
 
   async getMostLikedPosts() {

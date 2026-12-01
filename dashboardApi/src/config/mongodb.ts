@@ -16,7 +16,7 @@ if (!(MONGO_DB_HOST && MONGO_DB_PORT && MONGO_DB_PASSWORD && MONGO_DB_USER && MO
 }
 
 const client = new MongoClient(
-  `mongodb://${MONGO_DB_USER}:${MONGO_DB_PASSWORD}@${MONGO_DB_HOST}:${MONGO_DB_PORT}/${MONGO_DB_NAME}?authSource=admin&replicaSet=rs0`
+  `mongodb://${MONGO_DB_USER}:${MONGO_DB_PASSWORD}@${MONGO_DB_HOST}:${MONGO_DB_PORT}/${MONGO_DB_NAME}?authSource=admin&directConnection=true`
 );
 await client.connect();
 

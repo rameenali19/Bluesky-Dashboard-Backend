@@ -9,11 +9,7 @@ import interactionPostsHandler from "../mongodbHandlers/interactionPostsHandler.
 
 const worker = new Worker("likesQueue", async (job) => {
 
-  console.log("Worker received job:", job.name);
-
   const likes = await fetchUnsyncedLikes();
-
-  console.log("Fetched likes:", likes?.length);
 
   if (!likes?.length) return;
 
@@ -23,20 +19,14 @@ const worker = new Worker("likesQueue", async (job) => {
     await session.withTransaction(async () => {
 
       await interactionPostsHandler(likes, session, "like_count");
-      console.log("post's like count increased");
 
       await statsHandler("likes", likes.length, session);
-      console.log("Stats collection updated");
 
       await activityHandler(likes, "likes", session);
-      console.log("Activity collection updated");
 
     });
 
-    console.log("MongoDB transaction committed");
-
     await updatingInteractionsStatus(likes, "likes");
-    console.log("PostgreSQL sync status updated");
   }
   catch (error) {
     console.log("Likes worker failed: ", error)

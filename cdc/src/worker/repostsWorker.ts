@@ -9,11 +9,7 @@ import updatingInteractionsStatus from "../postgresHandler/updatingInteractionsS
 
 const worker = new Worker("repostsQueue", async (job) => {
 
-  console.log("Worker received job:", job.name);
-
   const reposts = await fetchUnsyncedReposts();
-
-  console.log("Fetched reposts:", reposts?.length);
 
   if (!reposts?.length) return;
 
@@ -23,23 +19,17 @@ const worker = new Worker("repostsQueue", async (job) => {
     await session.withTransaction(async () => {
 
       await interactionPostsHandler(reposts, session, "repost_count");
-      console.log("Post's repost count increased");
 
       await statsHandler("reposts", reposts.length, session);
-      console.log("Stats collection updated");
 
       await activityHandler(reposts, "reposts", session);
-      console.log("Activity collection updated");
 
     });
 
-    console.log("MongoDB transaction committed");
 
     await updatingInteractionsStatus(reposts, "reposts");
-    console.log("PostgreSQL sync status updated");
   }
   catch (error) {
-    console.log("Repost worker failed: ", error)
     throw error;
   }
   finally {

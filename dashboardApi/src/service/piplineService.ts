@@ -34,7 +34,7 @@ class PipelineService {
       WHERE id=1;
       `);
 
-    return result.rows[0].last_cursor;
+    return result.rows[0]?.last_cursor ?? null;
   };
 
 }

@@ -13,3 +13,5 @@ class PipelineController {
   };
 
 }
+
+export default PipelineController;

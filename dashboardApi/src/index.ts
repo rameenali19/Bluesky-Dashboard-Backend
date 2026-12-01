@@ -3,6 +3,8 @@ import { Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
 import { PORT } from './config/evn.js'
+import statsRoute from './routes/statsRoute.js'
+import pipelineRoute from './routes/pipelineRoute.js'
 
 const app = new Hono()
 
@@ -10,9 +12,8 @@ const app = new Hono()
 app.use("*", logger);
 app.use("*", cors);
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+app.route("/stats", statsRoute);
+app.route("/pipeline", pipelineRoute);
 
 serve({
   fetch: app.fetch,

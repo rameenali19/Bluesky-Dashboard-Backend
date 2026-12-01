@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import PipelineController from "../controller/pipelineController.js";
 
-const pipelineRoutes = new Hono();
+const pipelineRoute = new Hono();
 
 //Getting all document's count from mongodb
-pipelineRoutes.get('pipeline/document-count', async (c) => {
+pipelineRoute.get('/document-count', async (c) => {
 
   const result = PipelineController.getDocumentCount();
   return c.json(result);
@@ -12,7 +12,7 @@ pipelineRoutes.get('pipeline/document-count', async (c) => {
 });
 
 //Getting all unsynced rows count from postgresql
-pipelineRoutes.get('pipeline/unsynced-count', async (c) => {
+pipelineRoute.get('/unsynced-count', async (c) => {
 
   const result = PipelineController.getUnsyncedRows();
   return c.json(result);
@@ -20,9 +20,11 @@ pipelineRoutes.get('pipeline/unsynced-count', async (c) => {
 });
 
 //Getting last sequence value from postgresql
-pipelineRoutes.get('pipeline/last-seq', async (c) => {
+pipelineRoute.get('/last-seq', async (c) => {
 
   const result = PipelineController.getLastSeq();
   return c.json(result);
 
 });
+
+export default pipelineRoute

@@ -6,7 +6,11 @@ async function postsHandler(posts: PostArr[]) {
   try {
     const user_id = posts.map((post) => post.user_id);
     const post_uri = posts.map((post) => post.post_uri);
-    const post_text = posts.map((post) => post.post_text);
+    const post_text = posts.map((post) =>
+      typeof post.post_text === 'string'
+        ? post.post_text.replace(/\u0000/g, '')
+        : null
+    );
     const record_key = posts.map((post) => post.record_key);
     const created_at = posts.map((post) => post.created_at);
 

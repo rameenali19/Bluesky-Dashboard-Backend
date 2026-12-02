@@ -45,6 +45,8 @@ async function batchProcessor(event: any[]) {
         }
 
         if (evt.commit.collection === 'app.bsky.feed.like' || evt.commit.collection === 'app.bsky.feed.repost') {
+          const subjectUri = evt.commit.record.subject?.uri;
+          if (!subjectUri) continue;
           const postId = evt.commit.record.subject.uri.split('/')[2];
           const postRecordKey = evt.commit.record.subject.uri.split('/')[4];
           const userData = {

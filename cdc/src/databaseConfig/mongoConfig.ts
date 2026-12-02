@@ -1,5 +1,5 @@
 import { MongoClient } from "mongodb";
-import dotenv from 'dotenv'
+import dotenv from 'dotenv';
 
 dotenv.config({ path: '../.env' });
 
@@ -16,11 +16,11 @@ if (!(MONGO_DB_HOST && MONGO_DB_PORT && MONGO_DB_PASSWORD && MONGO_DB_USER && MO
 }
 
 const client = new MongoClient(
-  `mongodb://${MONGO_DB_USER}:${MONGO_DB_PASSWORD}@${MONGO_DB_HOST}:${MONGO_DB_PORT}/${MONGO_DB_NAME}?authSource=admin&directConnection=true`
+  `mongodb://${encodeURIComponent(MONGO_DB_USER)}:${encodeURIComponent(MONGO_DB_PASSWORD)}@${MONGO_DB_HOST}:${MONGO_DB_PORT}/${MONGO_DB_NAME}?authSource=admin&replicaSet=rs0`
 );
+
 await client.connect();
 
 const db = client.db(MONGO_DB_NAME);
 
-export { client }
 export default db;

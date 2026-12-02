@@ -23,4 +23,6 @@ await client.connect();
 
 const db = client.db(MONGO_DB_NAME);
 
+
+export {client};
 export default db;

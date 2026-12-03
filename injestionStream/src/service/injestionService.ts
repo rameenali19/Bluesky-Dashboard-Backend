@@ -17,28 +17,24 @@ export async function injestionService() {
     save: async (seq: number) => { sequence = seq },
   }
 
-  setInterval(() => {
-
-    const length = eventArr.length;
-
-    if (length < 500 && length > 0 && !isInserting) {
-      isInserting = true;
-
-      const batch = eventArr.splice(0, length);
+  async function insert(max: number) {
+    if (isInserting || eventArr.length === 0) return;
+    isInserting = true;
+    const batch = eventArr.splice(0, Math.min(max, eventArr.length));
 
       batchProcessor(batch)
-
-        .catch((error) => {
-          console.log("Insertion failed: ", error);
-          eventArr.unshift(...batch);
-        })
+      .catch ((error) => {
+      console.log("Insertion failed: ", error);
+      eventArr.unshift(...batch);
+    })
         .finally(() => {
-          isInserting = false
-        })
-    }
+      isInserting = false;
+    })
+  }
 
+  setInterval(() => {
+    insert(500);
   }, 120000);
-
 
   for await (const evt of jetstream.live({
     collections: ['app.bsky.feed.post', 'app.bsky.feed.like', 'app.bsky.feed.repost'],
@@ -51,23 +47,8 @@ export async function injestionService() {
 
     const length = eventArr.length;
 
-    if (length >= 500 && !isInserting) {
-      isInserting = true;
-
-      const batch = eventArr.splice(0, Math.min(500, length));
-
-      batchProcessor(batch)
-
-        .catch((error) => {
-          console.log("Insertion failed: ", error);
-          eventArr.unshift(...batch);
-        })
-        .finally(() => {
-          isInserting = false
-        })
+    if (length >= 500) {
+      insert(500);
     }
-
-    sequence = evt.seq;
-
   }
 }

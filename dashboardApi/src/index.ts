@@ -12,7 +12,6 @@ const app = new Hono()
 app.use("*", logger);
 app.use("*", cors);
 
-
 routesHandler(app, "/stats", statsRoute);
 routesHandler(app, "/pipline", pipelineRoute);
 

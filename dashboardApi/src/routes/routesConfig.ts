@@ -6,7 +6,7 @@ export const statsRoute = [
   //Getting total likes, reposts and posts from the dashboard
   {
     path: "/dashboard",
-    method: "get",
+    method: "GET",
     controller: StatsController,
     handler: "getDashboardStats"
   },
@@ -14,7 +14,7 @@ export const statsRoute = [
   //Getting top 10 most liked posts
   {
     path: "/most-liked-posts",
-    method: "get",
+    method: "GET",
     controller: StatsController,
     handler: "getMostLikedPosts"
   },
@@ -22,7 +22,7 @@ export const statsRoute = [
   //Getting top 10 most reposted posts
   {
     path: "/most-reposted-posts",
-    method: "get",
+    method: "GET",
     controller: StatsController,
     handler: "getMostRepostedPosts"
   },
@@ -30,7 +30,7 @@ export const statsRoute = [
   //Getting activity per minute
   {
     path: "/activity-per-minute",
-    method: "get",
+    method: "GET",
     controller: StatsController,
     handler: "getActivityPerMinute"
   },
@@ -38,7 +38,7 @@ export const statsRoute = [
   //Getting trending keywords
   {
     path: "/keywords",
-    method: "get",
+    method: "GET",
     controller: StatsController,
     handler: "getKeywords"
   },
@@ -46,7 +46,7 @@ export const statsRoute = [
   //Getting trending hashtags
   {
     path: "/hashtags",
-    method: "get",
+    method: "GET",
     controller: StatsController,
     handler: "getHashtags"
   },
@@ -58,7 +58,7 @@ export const pipelineRoute = [
   //Getting all document's count from mongodb
   {
     path: "/document-count",
-    method: "get",
+    method: "GET",
     controller: PipelineController,
     handler: "getDocumentCount"
   },
@@ -66,7 +66,7 @@ export const pipelineRoute = [
   //Getting all unsynced rows count from postgresql
   {
     path: "/unsynced-count",
-    method: "get",
+    method: "GET",
     controller: PipelineController,
     handler: "getUnsyncedRows"
   },
@@ -74,7 +74,7 @@ export const pipelineRoute = [
   //Getting last sequence value from postgresql
   {
     path: "/last-seq",
-    method: "get",
+    method: "GET",
     controller: PipelineController,
     handler: "getLastSeq"
   }

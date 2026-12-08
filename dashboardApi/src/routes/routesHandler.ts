@@ -14,7 +14,7 @@ export function routesHandler(
       route.method,
       fullPath,
       async (c) => {
-        const result = await controller[route.handler]();
+        const result = await controller[route.handler](c);
         return c.json(result);
       }
     )

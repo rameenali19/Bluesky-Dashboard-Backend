@@ -12,11 +12,9 @@ const app = new Hono()
 app.use("*", logger);
 app.use("*", cors);
 
-// app.route("/stats", statsRoute);
-// app.route("/pipeline", pipelineRoute);
 
-setupRoutes('/stats', statsRoute);
-setupRoutes('/pipeline', pipelineRoute);
+setupRoutes(app, "/stats", statsRoute);
+setupRoutes(app, "/pipline", pipelineRoute);
 
 app.onError((error, c) => {
   console.log(error);

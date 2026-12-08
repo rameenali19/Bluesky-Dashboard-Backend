@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 import dotenv from 'dotenv';
 
-dotenv.config({ path: '../.env' });
+dotenv.config();
 
 const {
   MONGO_DB_HOST,

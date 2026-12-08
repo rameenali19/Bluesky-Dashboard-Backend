@@ -5,9 +5,9 @@ export function routesHandler(
   path: string,
   routes: any[]
 ) {
-  routes.forEach((route) => {
+  routes.forEach((route: any) => {
 
-    const controller = new route.controller();
+    const controller = route.controller;
     const fullPath = `${path}${route.path}`;
 
     router.on(

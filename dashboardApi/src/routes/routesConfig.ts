@@ -1,4 +1,5 @@
 import StatsController from "../controller/statsController.js";
+import PipelineController from "../controller/pipelineController.js";
 
 export const statsRoute = [
 
@@ -49,5 +50,33 @@ export const statsRoute = [
     controller: StatsController,
     handler: "getHashtags"
   },
+
+]
+
+export const pipelineRoute = [
+
+  //Getting all document's count from mongodb
+  {
+    path: "/document-count",
+    method: "get",
+    controller: PipelineController,
+    handler: "getDocumentCount"
+  },
+
+  //Getting all unsynced rows count from postgresql
+  {
+    path: "/unsynced-count",
+    method: "get",
+    controller: PipelineController,
+    handler: "getUnsyncedRows"
+  },
+
+  //Getting last sequence value from postgresql
+  {
+    path: "/last-seq",
+    method: "get",
+    controller: PipelineController,
+    handler: "getLastSeq"
+  }
 
 ]

@@ -2,7 +2,6 @@ import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
-import { PORT } from './config/evn.js'
 import statsRoute from './routes/statsRoute.js'
 import pipelineRoute from './routes/pipelineRoute.js'
 
@@ -22,9 +21,11 @@ app.onError((error, c) => {
   }, 500)
 })
 
+const PORT = Number(process.env.PORT) || 3000;
+
 serve({
   fetch: app.fetch,
   port: PORT
 }, (info) => {
-  console.log(`Server is running on http://localhost:${info.port}`)
+  console.log(`Server is running on ${info.port}`)
 })

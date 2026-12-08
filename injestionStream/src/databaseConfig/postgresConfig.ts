@@ -1,7 +1,7 @@
 import dotenv from 'dotenv'
 import { Pool } from 'pg';
 
-dotenv.config({ path: '../.env' });
+dotenv.config();
 
 const {
   POSTGRES_DB_HOST,

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-export function setupRoutes(
+export function routesHandler(
   router: Hono,
   path: string,
   routes: any[]

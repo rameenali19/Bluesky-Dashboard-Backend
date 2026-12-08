@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
 import { statsRoute } from './routes/routesConfig.js'
-import { setupRoutes } from './routes/routeHandler.js'
+import { routesHandler } from './routes/routesHandler.js'
 import { pipelineRoute } from './routes/routesConfig.js'
 
 const app = new Hono()
@@ -13,8 +13,8 @@ app.use("*", logger);
 app.use("*", cors);
 
 
-setupRoutes(app, "/stats", statsRoute);
-setupRoutes(app, "/pipline", pipelineRoute);
+routesHandler(app, "/stats", statsRoute);
+routesHandler(app, "/pipline", pipelineRoute);
 
 app.onError((error, c) => {
   console.log(error);

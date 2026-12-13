@@ -1,14 +1,15 @@
 import pool from "../config/postgresql.js";
 import db from "../config/mongodb.js";
+import { COLLECTIONS } from "../constants/collections.js"
 
 class PipelineService {
 
   async getDocumentCount() {
-    const posts = await db.collection("posts").countDocuments({});
-    const dashboard = await db.collection("dashboard_stats").countDocuments({});
-    const hashtags = await db.collection("trending_hashtags").countDocuments({});
-    const keywords = await db.collection("trending_keywords").countDocuments({});
-    const activity = await db.collection("activity_per_minute").countDocuments({});
+    const posts = await db.collection(COLLECTIONS.POSTS).countDocuments({});
+    const dashboard = await db.collection(COLLECTIONS.DASHBOARD_STATS).countDocuments({});
+    const hashtags = await db.collection(COLLECTIONS.TRENDING_HASHTAGS).countDocuments({});
+    const keywords = await db.collection(COLLECTIONS.TRENDING_KEYWORDS).countDocuments({});
+    const activity = await db.collection(COLLECTIONS.ACTIVITY_PER_MINUTE).countDocuments({});
 
     return {
       posts, dashboard, hashtags, keywords, activity

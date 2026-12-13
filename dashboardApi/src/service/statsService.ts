@@ -1,17 +1,18 @@
 import db from "../config/mongodb.js";
+import { COLLECTIONS } from "../constants/collections.js"
 
 class StatsService {
 
   async getDashboardStats() {
 
-    const result = await db.collection("dashboard_stats").findOne({});
+    const result = await db.collection(COLLECTIONS.DASHBOARD_STATS).findOne({});
     return result;
 
   };
 
   async getMostLikedPosts() {
 
-    const result = await db.collection("posts")
+    const result = await db.collection(COLLECTIONS.POSTS)
       .find({})
       .sort({ like_count: -1 })
       .limit(10)
@@ -22,7 +23,7 @@ class StatsService {
 
   async getMostRepostedPosts() {
 
-    const result = await db.collection("posts")
+    const result = await db.collection(COLLECTIONS.POSTS)
       .find({})
       .sort({ repost_count: -1 })
       .limit(10)
@@ -33,7 +34,7 @@ class StatsService {
 
   async getActivityPerMinute() {
 
-    const result = await db.collection("activity_per_minute")
+    const result = await db.collection(COLLECTIONS.ACTIVITY_PER_MINUTE)
       .find({})
       .sort({ _id: -1 })
       .limit(60)
@@ -44,7 +45,7 @@ class StatsService {
 
   async getKeywords() {
 
-    const lastestHour = await db.collection("trending_keywords")
+    const lastestHour = await db.collection(COLLECTIONS.TRENDING_KEYWORDS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
@@ -52,7 +53,7 @@ class StatsService {
 
     if (!lastestHour.length) return [];
 
-    const result = await db.collection("trending_keywords")
+    const result = await db.collection(COLLECTIONS.TRENDING_KEYWORDS)
       .find({
         start: lastestHour[0].start
       })
@@ -65,7 +66,7 @@ class StatsService {
 
   async getHashtags() {
 
-    const lastestHour = await db.collection("trending_hashtags")
+    const lastestHour = await db.collection(COLLECTIONS.TRENDING_HASHTAGS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
@@ -73,7 +74,7 @@ class StatsService {
 
     if (!lastestHour.length) return [];
 
-    const result = await db.collection("trending_hashtags")
+    const result = await db.collection(COLLECTIONS.TRENDING_HASHTAGS)
       .find({
         start: lastestHour[0].start
       })

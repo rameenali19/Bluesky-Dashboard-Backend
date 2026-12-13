@@ -1,5 +1,5 @@
 import pool from '../databaseConfig/postgresConfig.js'
-import type { HistoryArr } from '../interface/arrayInterfaces.js';
+import type { HistoryArr } from '../types/arrayInterfaces.js';
 
 async function interactionHandler(events: HistoryArr[]) {
 

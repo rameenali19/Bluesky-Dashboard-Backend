@@ -1,5 +1,5 @@
 import pool from '../databaseConfig/postgresConfig.js'
-import type { PostArr } from '../interface/arrayInterfaces.js';
+import type { PostArr } from '../types/arrayInterfaces.js';
 
 async function postsHandler(posts: PostArr[]) {
 

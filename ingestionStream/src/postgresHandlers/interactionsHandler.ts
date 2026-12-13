@@ -1,5 +1,5 @@
 import pool from '../databaseConfig/postgresConfig.js'
-import type { InteractionArr } from '../types/arrayInterfaces.js';
+import type { InteractionArr } from '../types/jetstreamRecords.js';
 
 async function interactionHandler(events: InteractionArr[], eventType: string) {
 

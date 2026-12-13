@@ -1,8 +1,8 @@
-import type { PostArr } from '../types/arrayInterfaces.js';
-import type { UserArr } from '../types/arrayInterfaces.js';
-import type { InteractionArr } from '../types/arrayInterfaces.js';
-import type { HistoryArr } from '../types/arrayInterfaces.js';
-import type { DeleteArr } from '../types/arrayInterfaces.js';
+import type { PostArr } from '../types/jetstreamRecords.js';
+import type { UserArr } from '../types/jetstreamRecords.js';
+import type { InteractionArr } from '../types/jetstreamRecords.js';
+import type { HistoryArr } from '../types/jetstreamRecords.js';
+import type { DeleteArr } from '../types/jetstreamRecords.js';
 import postsHandler from '../postgresHandlers/postsHandler.js';
 import userHandler from '../postgresHandlers/userHandler.js';
 import syncStateHandler from '../postgresHandlers/syncStateHandler.js';

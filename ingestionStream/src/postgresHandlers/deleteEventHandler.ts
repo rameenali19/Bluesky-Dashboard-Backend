@@ -1,6 +1,6 @@
 import { error } from "node:console";
 import pool from "../databaseConfig/postgresConfig.js";
-import type { DeleteArr } from "../types/arrayInterfaces.js";
+import type { DeleteArr } from "../types/jetstreamRecords.js";
 
 async function deleteEventHandler(events: DeleteArr[], eventType: string) {
 

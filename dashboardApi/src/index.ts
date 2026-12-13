@@ -14,7 +14,7 @@ app.use("*", cors);
 
 //routes
 routesHandler(app, "/stats", statsRoute);
-routesHandler(app, "/pipline", pipelineRoute);
+routesHandler(app, "/pipeline", pipelineRoute);
 
 app.onError((error, c: Context) => {
   console.log(error);

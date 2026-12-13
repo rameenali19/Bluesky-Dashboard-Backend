@@ -6,7 +6,9 @@ const eventArr: any[] = [];
 
 export async function ingestionService() {
 
-  const jetstream = new Jetstream('https://jetstream.us-east.bsky.network');
+  const jetstreamURL = process.env.JETSTREAM_URL;
+
+  const jetstream = new Jetstream(jetstreamURL);
 
   let isInserting = false;
   let sequence: number | undefined;
@@ -22,14 +24,14 @@ export async function ingestionService() {
     isInserting = true;
     const batch = eventArr.splice(0, Math.min(max, eventArr.length));
 
-      batchProcessor(batch)
-      .catch ((error) => {
-      console.log("Insertion failed: ", error);
-      eventArr.unshift(...batch);
-    })
-        .finally(() => {
-      isInserting = false;
-    })
+    batchProcessor(batch)
+      .catch((error) => {
+        console.log("Insertion failed: ", error);
+        eventArr.unshift(...batch);
+      })
+      .finally(() => {
+        isInserting = false;
+      })
   }
 
   setInterval(() => {

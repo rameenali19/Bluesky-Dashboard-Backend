@@ -1,3 +1,3 @@
-import { injestionService } from "./service/injestionService.js";
+import { ingestionService } from "./service/ingestionService.js";
 
-injestionService();
+ingestionService();

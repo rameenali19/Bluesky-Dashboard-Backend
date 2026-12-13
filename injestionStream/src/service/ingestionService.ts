@@ -4,7 +4,7 @@ import cursorHandler from '../postgresHandlers/cursorHandler.js';
 
 const eventArr: any[] = [];
 
-export async function injestionService() {
+export async function ingestionService() {
 
   const jetstream = new Jetstream('https://jetstream.us-east.bsky.network');
 

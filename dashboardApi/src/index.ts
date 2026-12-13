@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
+import { Context, Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
 import { statsRoute } from './routes/routesConfig.js'
@@ -16,7 +16,7 @@ app.use("*", cors);
 routesHandler(app, "/stats", statsRoute);
 routesHandler(app, "/pipline", pipelineRoute);
 
-app.onError((error, c) => {
+app.onError((error, c: Context) => {
   console.log(error);
   return c.json({
     error: "Internal service error"

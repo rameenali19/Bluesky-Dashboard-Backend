@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Context, Hono } from "hono";
 
 export function routesHandler(
   router: Hono,
@@ -13,7 +13,7 @@ export function routesHandler(
     router.on(
       route.method,
       fullPath,
-      async (c) => {
+      async (c: Context) => {
         const result = await controller[route.handler](c);
         return c.json(result);
       }

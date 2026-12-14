@@ -5,14 +5,13 @@ import { COLLECTIONS } from "../constants/collections.js"
 class PipelineService {
 
   async getDocumentCount() {
-    const posts = await db.collection(COLLECTIONS.POSTS).countDocuments({});
     const dashboard = await db.collection(COLLECTIONS.DASHBOARD_STATS).countDocuments({});
     const hashtags = await db.collection(COLLECTIONS.TRENDING_HASHTAGS).countDocuments({});
     const keywords = await db.collection(COLLECTIONS.TRENDING_KEYWORDS).countDocuments({});
     const activity = await db.collection(COLLECTIONS.ACTIVITY_PER_MINUTE).countDocuments({});
 
     return {
-      posts, dashboard, hashtags, keywords, activity
+      dashboard, hashtags, keywords, activity
     }
 
   };

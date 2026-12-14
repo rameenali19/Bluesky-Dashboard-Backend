@@ -3,7 +3,7 @@ import PipelineController from "../controller/pipelineController.js";
 import { routesHandler } from "./routesHandler.js";
 import { Hono } from "hono";
 
-export const router = new Hono();
+const router = new Hono();
 
 export const routes = [
 
@@ -81,4 +81,6 @@ export const routes = [
 
 ]
 
-routesHandler(router,routes);
+routesHandler(router, routes);
+
+export default router;

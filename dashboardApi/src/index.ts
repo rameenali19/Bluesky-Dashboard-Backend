@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server'
 import { Context, Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
-import { router } from './routes/routesConfig.js'
+import { router } from './routes/index.js'
 
 const app = new Hono()
 

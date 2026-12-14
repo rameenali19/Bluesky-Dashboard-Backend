@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server'
 import { Context, Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
-import { routesHandler } from './routes/routesHandler.js'
+import { router } from './routes/routesConfig.js'
 
 const app = new Hono()
 
@@ -10,6 +10,7 @@ const app = new Hono()
 app.use("*", logger);
 app.use("*", cors);
 
+app.route("/api", router);
 
 app.onError((error, c: Context) => {
   console.log(error);

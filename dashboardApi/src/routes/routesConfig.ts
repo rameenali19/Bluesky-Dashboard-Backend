@@ -1,11 +1,11 @@
 import StatsController from "../controller/statsController.js";
 import PipelineController from "../controller/pipelineController.js";
 
-export const statsRoute = [
+export const routes = [
 
   //Getting total likes, reposts and posts from the dashboard
   {
-    path: "/dashboard",
+    path: "/stats/dashboard",
     method: "GET",
     controller: StatsController,
     handler: "getDashboardStats"
@@ -13,7 +13,7 @@ export const statsRoute = [
 
   //Getting top 10 most liked posts
   {
-    path: "/most-liked-posts",
+    path: "/stats/most-liked-posts",
     method: "GET",
     controller: StatsController,
     handler: "getMostLikedPosts"
@@ -21,7 +21,7 @@ export const statsRoute = [
 
   //Getting top 10 most reposted posts
   {
-    path: "/most-reposted-posts",
+    path: "/stats/most-reposted-posts",
     method: "GET",
     controller: StatsController,
     handler: "getMostRepostedPosts"
@@ -29,7 +29,7 @@ export const statsRoute = [
 
   //Getting activity per minute
   {
-    path: "/activity-per-minute",
+    path: "/stats/activity-per-minute",
     method: "GET",
     controller: StatsController,
     handler: "getActivityPerMinute"
@@ -37,7 +37,7 @@ export const statsRoute = [
 
   //Getting trending keywords
   {
-    path: "/keywords",
+    path: "/stats/keywords",
     method: "GET",
     controller: StatsController,
     handler: "getKeywords"
@@ -45,19 +45,15 @@ export const statsRoute = [
 
   //Getting trending hashtags
   {
-    path: "/hashtags",
+    path: "/stats/hashtags",
     method: "GET",
     controller: StatsController,
     handler: "getHashtags"
   },
 
-]
-
-export const pipelineRoute = [
-
   //Getting all document's count from mongodb
   {
-    path: "/document-count",
+    path: "/pipeline/document-count",
     method: "GET",
     controller: PipelineController,
     handler: "getDocumentCount"
@@ -65,7 +61,7 @@ export const pipelineRoute = [
 
   //Getting all unsynced rows count from postgresql
   {
-    path: "/unsynced-count",
+    path: "/pipeline/unsynced-count",
     method: "GET",
     controller: PipelineController,
     handler: "getUnsyncedRows"
@@ -73,7 +69,7 @@ export const pipelineRoute = [
 
   //Getting last sequence value from postgresql
   {
-    path: "/last-seq",
+    path: "/pipeline/last-seq",
     method: "GET",
     controller: PipelineController,
     handler: "getLastSeq"

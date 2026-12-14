@@ -10,6 +10,7 @@ import jetstreamEventhandler from '../postgresHandlers/jetstream_eventsHandler.j
 import interactionsHandler from '../postgresHandlers/interactionsHandler.js';
 import deleteEventHandler from '../postgresHandlers/deleteEventHandler.js';
 import pRetry from 'p-retry';
+import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
 
 async function batchProcessor(event: any[]) {
 
@@ -155,73 +156,73 @@ async function batchProcessor(event: any[]) {
 
   if (userArr.length !== 0) {
     await pRetry(() => userHandler(userArr), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   if (finalPostArr.length !== 0) {
     await pRetry(() => postsHandler(finalPostArr), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   if (likeArr.length !== 0) {
     await pRetry(() => interactionsHandler(likeArr, 'like'), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   if (repostArr.length !== 0) {
     await pRetry(() => interactionsHandler(repostArr, 'repost'), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   // if (historyArr.length !== 0) {
   //   await pRetry(() => jetstreamEventhandler(historyArr), {
-  //     retries: 5,
-  //     minTimeout: 500,
-  //     factor: 2
+  //    retries: MAX_RETRIES,
+  //    minTimeout: RETRY_DELAY_MS,
+  //    factor: RETRY_FACTOR
   //   });
   // }
 
   if (deleteLikeArr.length !== 0) {
     await pRetry(() => deleteEventHandler(deleteLikeArr, 'like'), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   if (deleteRepostArr.length !== 0) {
     await pRetry(() => deleteEventHandler(deleteRepostArr, 'repost'), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   if (deletePostArr.length !== 0) {
     await pRetry(() => deleteEventHandler(deletePostArr, 'post'), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 
   if (event.length !== 0) {
     await pRetry(() => syncStateHandler(event[event.length - 1].seq), {
-      retries: 5,
-      minTimeout: 500,
-      factor: 2
+      retries: MAX_RETRIES,
+      minTimeout: RETRY_DELAY_MS,
+      factor: RETRY_FACTOR
     });
   }
 

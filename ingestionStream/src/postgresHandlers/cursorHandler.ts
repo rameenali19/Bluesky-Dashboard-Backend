@@ -1,7 +1,5 @@
 import pool from "../databaseConfig/postgresConfig.js";
-
-const MAX_AGE = 20 * 60 * 60 * 1_000_000;
-const REWIND_US = 5_000_000;
+import { CURSOR_REWIND_US, MAX_CURSOR_AGE } from "../constants/ingestion.js";
 
 async function cursorHandler() {
 
@@ -24,9 +22,9 @@ async function cursorHandler() {
 
     if (cursor > now) return undefined;
 
-    if (now - cursor > MAX_AGE) return undefined;
+    if (now - cursor > MAX_CURSOR_AGE) return undefined;
 
-    return cursor - REWIND_US;
+    return cursor - CURSOR_REWIND_US;
   }
 
   catch (error) {

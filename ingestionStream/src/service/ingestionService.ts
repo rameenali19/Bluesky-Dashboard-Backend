@@ -1,6 +1,7 @@
 import { Jetstream, type CursorStore } from '@bsky/jetstream'
 import batchProcessor from '../batchProcessor/batchProcessor.js';
 import cursorHandler from '../postgresHandlers/cursorHandler.js';
+import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
 
 const eventArr: any[] = [];
 
@@ -35,8 +36,8 @@ export async function ingestionService() {
   }
 
   setInterval(() => {
-    insert(500);
-  }, 120000);
+    insert(BATCH_SIZE);
+  }, FLUSH_INTERVAL);
 
   for await (const evt of jetstream.live({
     collections: ['app.bsky.feed.post', 'app.bsky.feed.like', 'app.bsky.feed.repost'],
@@ -49,8 +50,8 @@ export async function ingestionService() {
 
     const length = eventArr.length;
 
-    if (length >= 500) {
-      insert(500);
+    if (length >= BATCH_SIZE) {
+      insert(BATCH_SIZE);
     }
   }
 }

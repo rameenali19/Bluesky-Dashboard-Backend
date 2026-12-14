@@ -1,5 +1,5 @@
 import pool from "../databaseConfig/postgresConfig.js";
-
+import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
 async function fetchUnsyncedPosts() {
 
   try {
@@ -18,9 +18,9 @@ async function fetchUnsyncedPosts() {
             AND 
             (queued_at IS NULL
             OR
-            queued_at < NOW() - INTERVAL '5 minutes')
+            queued_at < NOW() - INTERVAL '${QUEUE_TIMEOUT_MIN} minutes')
             ORDER BY postgres_updated
-            LIMIT 1000 )
+            LIMIT ${BATCH_SIZE} )
             RETURNING *
       `)
 

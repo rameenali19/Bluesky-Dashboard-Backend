@@ -8,6 +8,7 @@ import updatingPostsStatus from "../postgresHandler/updatingPostsStatus.js";
 import fetchUnsyncedPosts from "../unsyncedRowFetching/fetchUnsyncedPosts.js";
 import { client } from "../databaseConfig/mongoConfig.js";
 import hashtagsHandler from "../mongodbHandlers/hashtagsHandler.js";
+import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 
 const worker = new Worker("postsQueue", async (job) => {
 
@@ -44,7 +45,7 @@ const worker = new Worker("postsQueue", async (job) => {
 
 }, {
   connection: redisConfig,
-  concurrency: 1
+  concurrency: WORKER_CONCURRENCY
 });
 
 export default worker;

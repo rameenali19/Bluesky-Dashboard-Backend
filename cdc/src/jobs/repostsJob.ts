@@ -1,4 +1,5 @@
 import repostsQueue from "../queues/repostsQueue.js";
+import { MAX_ATTEMPTS, RETRY_DELAY_MS } from "../constants/cdc.js";
 
 async function repostsJob() {
 
@@ -8,10 +9,10 @@ async function repostsJob() {
     },
     {
       jobId: "repost-syncing",
-      attempts: 3,
+      attempts: MAX_ATTEMPTS,
       backoff: {
         type: "exponential",
-        delay: 1000
+        delay: RETRY_DELAY_MS
       },
       removeOnComplete: true,
       removeOnFail: true

@@ -6,6 +6,7 @@ import statsHandler from "../mongodbHandlers/statsHandler.js";
 import activityHandler from "../mongodbHandlers/activityHandler.js";
 import updatingInteractionsStatus from "../postgresHandler/updatingInteractionsStatus.js";
 import interactionPostsHandler from "../mongodbHandlers/interactionPostsHandler.js";
+import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 
 const worker = new Worker("likesQueue", async (job) => {
 
@@ -38,7 +39,7 @@ const worker = new Worker("likesQueue", async (job) => {
 },
   {
     connection: redisConfig,
-    concurrency: 1
+    concurrency: WORKER_CONCURRENCY
   }
 );
 

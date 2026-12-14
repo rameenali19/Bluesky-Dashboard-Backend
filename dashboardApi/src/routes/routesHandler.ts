@@ -1,18 +1,17 @@
 import { Context, Hono } from "hono";
+import type { RouteConfig } from "../types/route.js";
 
 export function routesHandler(
   router: Hono,
-  routes: any[]
+  routes: RouteConfig[]
 ) {
-  routes.forEach((route: any) => {
-
-    const controller = route.controller;
+  routes.forEach((route: RouteConfig) => {
 
     router.on(
       route.method,
       route.path,
       async (c: Context) => {
-        const result = await controller[route.handler](c);
+        const result = await route.handler(c);
         return c.json(result);
       }
     )

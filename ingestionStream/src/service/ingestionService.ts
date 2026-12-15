@@ -9,49 +9,128 @@ export async function ingestionService() {
 
   const jetstreamURL = process.env.JETSTREAM_URL;
 
-  const jetstream = new Jetstream(jetstreamURL);
+  if (!jetstreamURL) {
+    throw new Error('JETSTREAM_URL is not configured');
+  }
 
-  let isInserting = false;
-  let sequence: number | undefined;
-  sequence = await cursorHandler();
+  const jetstream = new Jetstream(jetstreamURL);
+  const abortController = new AbortController();
+
+  let sequence: number | undefined = await cursorHandler();
+  let insertionPromise: Promise<boolean> | null = null;
+  let stopping = false;
+  let stopPromise: Promise<void> | null = null;
 
   const cursor: CursorStore = {
     load: async () => sequence,   // number | undefined
     save: async (seq: number) => { sequence = seq },
   }
 
-  async function insert(max: number) {
-    if (isInserting || eventArr.length === 0) return;
-    isInserting = true;
+  async function insert(max: number): Promise<boolean> {
+
+    if (insertionPromise) {
+      return insertionPromise;
+    }
+
+    if (eventArr.length === 0) {
+      return true;
+    }
+
     const batch = eventArr.splice(0, Math.min(max, eventArr.length));
 
-    batchProcessor(batch)
+    let currentPromise: Promise<boolean>;
+
+    currentPromise = batchProcessor(batch)
+      .then(() =>
+        true
+      )
       .catch((error) => {
         console.log("Insertion failed: ", error);
         eventArr.unshift(...batch);
+        return false;
       })
       .finally(() => {
-        isInserting = false;
+        if (insertionPromise === currentPromise) {
+          insertionPromise = null;
+        }
       })
+
+    insertionPromise = currentPromise;
+    return currentPromise;
   }
 
-  setInterval(() => {
-    insert(BATCH_SIZE);
+  const flushInterval = setInterval(() => {
+    void insert(BATCH_SIZE);
   }, FLUSH_INTERVAL);
 
-  for await (const evt of jetstream.live({
-    collections: ['app.bsky.feed.post', 'app.bsky.feed.like', 'app.bsky.feed.repost'],
-    kinds: ['commit'], cursor,
-  })) {
+  const stream = (async () => {
 
-    if (evt.kind !== 'commit') continue;
+    for await (const evt of jetstream.live({
 
-    eventArr.push(evt);
+      collections: [
+        'app.bsky.feed.post',
+        'app.bsky.feed.like',
+        'app.bsky.feed.repost'
+      ], kinds: ['commit'], cursor, signal: abortController.signal,
+    })) {
 
-    const length = eventArr.length;
+      if (stopping) break;
 
-    if (length >= BATCH_SIZE) {
-      insert(BATCH_SIZE);
+      if (evt.kind !== 'commit') continue;
+
+      eventArr.push(evt);
+
+      const length = eventArr.length;
+      if (length >= BATCH_SIZE) {
+        void insert(BATCH_SIZE);
+      }
     }
+  })();
+
+  async function stop(): Promise<void> {
+
+    if (stopPromise) {
+      return stopPromise;
+    }
+
+    stopPromise = (async () => {
+
+      stopping = true;
+      clearInterval(flushInterval);
+      abortController.abort();
+
+      let streamError: unknown;
+
+      try {
+        await stream;
+      }
+      catch (error) {
+        streamError = error;
+      }
+
+      if (insertionPromise) {
+        await insertionPromise;
+      }
+
+      while (eventArr.length > 0) {
+        const successful = await insert(BATCH_SIZE);
+
+        if (!successful) {
+          throw new Error('Could not flush remaining ingestion events');
+        }
+      }
+
+      if (streamError) {
+        throw streamError;
+      }
+
+    })();
+
+    return stopPromise;
   }
-}
+
+  return {
+    stop,
+    done: stream
+  }
+} 

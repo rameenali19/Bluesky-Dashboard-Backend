@@ -10,12 +10,22 @@ async function start() {
     console.error("Jetstream stream failed:", error);
   });
 
-  process.on("SIGTERM", async () => {
-    await ingestion.stop();
-    await postgresConnection.disconnect();
+  async function shutdown() {
 
-    process.exit(0);
-  })
+    try {
+      await ingestion.stop();
+    }
+    catch (error) {
+      console.error("Error stopping ingestion:", error);
+      process.exitCode = 1;
+    }
+    finally {
+      await postgresConnection.disconnect();
+    }
+  }
+
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
 }
 
 start().catch((error) => {

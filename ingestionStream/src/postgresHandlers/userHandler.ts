@@ -1,12 +1,13 @@
-import pool from '../databaseConfig/postgresConfig.js'
+import postgresConnection from '../databaseConfig/postgresConfig.js';
 import type { UserArr } from '../types/jetstreamRecords.js';
 
 async function userHandler(user: UserArr[]) {
 
   try {
+    const pool = postgresConnection.getPool();
     const did = user.map((user) => user.id);
 
-    const result = await pool.query(`
+    await pool.query(`
       INSERT INTO users (id)
         SELECT*
         FROM UNNEST (

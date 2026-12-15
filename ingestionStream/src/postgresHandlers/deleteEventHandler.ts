@@ -1,6 +1,5 @@
-import { error } from "node:console";
-import pool from "../databaseConfig/postgresConfig.js";
 import type { DeleteArr } from "../types/jetstreamRecords.js";
+import postgresConnection from "../databaseConfig/postgresConfig.js";
 
 async function deleteEventHandler(events: DeleteArr[], eventType: string) {
 
@@ -20,6 +19,8 @@ async function deleteEventHandler(events: DeleteArr[], eventType: string) {
   }
 
   try {
+
+    const pool = postgresConnection.getPool();
 
     const result = await pool.query(`
         UPDATE ${table} AS l

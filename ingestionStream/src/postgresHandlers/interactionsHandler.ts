@@ -1,9 +1,11 @@
-import pool from '../databaseConfig/postgresConfig.js'
+import postgresConnection from '../databaseConfig/postgresConfig.js';
 import type { InteractionArr } from '../types/jetstreamRecords.js';
 
 async function interactionHandler(events: InteractionArr[], eventType: string) {
 
   try {
+
+    const pool = postgresConnection.getPool();
     const user_id = events.map((event) => event.user_id);
     const target_post_uri = events.map((event) => event.target_post_uri);
     const record_key = events.map((event) => event.record_key);

@@ -1,9 +1,10 @@
-import pool from '../databaseConfig/postgresConfig.js'
+import postgresConnection from '../databaseConfig/postgresConfig.js';
 import type { PostArr } from '../types/jetstreamRecords.js';
 
 async function postsHandler(posts: PostArr[]) {
 
   try {
+    const pool = postgresConnection.getPool();
     const user_id = posts.map((post) => post.user_id);
     const post_uri = posts.map((post) => post.post_uri);
     const post_text = posts.map((post) =>

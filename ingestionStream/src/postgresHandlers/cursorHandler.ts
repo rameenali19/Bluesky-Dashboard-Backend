@@ -1,9 +1,10 @@
-import pool from "../databaseConfig/postgresConfig.js";
+import postgresConnection from "../databaseConfig/postgresConfig.js";
 import { CURSOR_REWIND_US, MAX_CURSOR_AGE } from "../constants/ingestion.js";
 
 async function cursorHandler() {
 
   try {
+    const pool = postgresConnection.getPool();
     const result = await pool.query(`
       SELECT last_cursor
       FROM sync_state 

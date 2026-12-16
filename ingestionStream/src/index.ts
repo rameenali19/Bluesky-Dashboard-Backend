@@ -2,6 +2,7 @@
 import { ingestionService } from "./service/ingestionService.js";
 import postgresConnection from "./databaseConfig/postgresConfig.js";
 
+
 async function start() {
 
   let databaseConnected = false;
@@ -39,6 +40,13 @@ async function start() {
       }
     }
 
+    function handlingError(message: string, err: unknown) {
+      console.error(message, err);
+      void shutdown().finally(() => {
+        process.exit(1)
+      })
+    }
+
     ingestion.done.catch((error) => {
       console.error("Jetstream stream failed:", error);
       process.exitCode = 1;
@@ -54,15 +62,11 @@ async function start() {
     });
 
     process.on("uncaughtException", (error) => {
-      console.error("Uncaught exception:", error);
-      process.exitCode = 1;
-      void shutdown();
+      handlingError("uncaughtException", error);
     });
 
     process.on("unhandledRejection", (reason) => {
-      console.error("Unhandled rejection:", reason);
-      process.exitCode = 1;
-      void shutdown();
+      handlingError("unhandledRejection", reason);
     });
 
   }

@@ -1,4 +1,4 @@
-import { Jetstream, type CursorStore } from '@bsky/jetstream'
+import { Jetstream, type CursorStore, websocketTransport } from '@bsky/jetstream'
 import batchProcessor from '../batchProcessor/batchProcessor.js';
 import cursorHandler from '../postgresHandlers/cursorHandler.js';
 import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
@@ -72,6 +72,13 @@ export async function ingestionService() {
         'app.bsky.feed.like',
         'app.bsky.feed.repost'
       ], kinds: ['commit'], cursor, signal: abortController.signal,
+      liveTransport: websocketTransport({
+        idleTimeoutMs: 60_000,
+        onReconnect: (err: Error, { attempt }: { attempt: number }) => {
+          console.warn(`reconnecting ${attempt}`, err)
+        },
+        shouldReconnect: (err: Error, { attempt }: { attempt: number }) => attempt < 20,
+      }),
     })) {
 
       if (stopping) break;

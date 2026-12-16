@@ -1,34 +1,84 @@
+
 import { ingestionService } from "./service/ingestionService.js";
 import postgresConnection from "./databaseConfig/postgresConfig.js";
 
 async function start() {
 
-  await postgresConnection.connect();
-  const ingestion = await ingestionService();
+  let databaseConnected = false;
 
-  ingestion.done.catch((error) => {
-    console.error("Jetstream stream failed:", error);
-  });
+  try {
+    await postgresConnection.connect();
+    databaseConnected = true;
 
-  async function shutdown() {
+    const ingestion = await ingestionService();
 
-    try {
-      await ingestion.stop();
+    let shutdownStarted = false;
+
+    async function shutdown() {
+
+      if (shutdownStarted) {
+        return;
+      }
+
+      shutdownStarted = true;
+
+      try {
+        await ingestion.stop();
+      }
+      catch (error) {
+        console.error("Error stopping ingestion:", error);
+        process.exitCode = 1;
+      }
+
+      try {
+        await postgresConnection.disconnect();
+      }
+      catch (error) {
+        console.error("Error disconnecting PostgreSQL:", error);
+        process.exitCode = 1;
+      }
     }
-    catch (error) {
-      console.error("Error stopping ingestion:", error);
+
+    ingestion.done.catch((error) => {
+      console.error("Jetstream stream failed:", error);
       process.exitCode = 1;
-    }
-    finally {
-      await postgresConnection.disconnect();
+      void shutdown();
+    });
+
+    process.on("SIGTERM", () => {
+      void shutdown();
+    });
+
+    process.on("SIGINT", () => {
+      void shutdown();
+    });
+
+    process.on("uncaughtException", (error) => {
+      console.error("Uncaught exception:", error);
+      process.exitCode = 1;
+      void shutdown();
+    });
+
+    process.on("unhandledRejection", (reason) => {
+      console.error("Unhandled rejection:", reason);
+      process.exitCode = 1;
+      void shutdown();
+    });
+
+  }
+  catch (error) {
+    console.error("Failed to start ingestion service:", error);
+    process.exitCode = 1;
+
+    if (databaseConnected) {
+      try {
+        await postgresConnection.disconnect();
+      }
+      catch (disconnectError) {
+        console.error("Error disconnecting PostgreSQL:", disconnectError);
+      }
     }
   }
-
-  process.on("SIGTERM", shutdown);
-  process.on("SIGINT", shutdown);
 }
 
-start().catch((error) => {
-  console.error("Failed to start ingestion service:", error);
-  process.exit(1);
-})
+void start();

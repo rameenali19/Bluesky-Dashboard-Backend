@@ -13,31 +13,35 @@ async function start() {
 
     const ingestion = await ingestionService();
 
-    let shutdownStarted = false;
+    let shutdownPromise: Promise<void> | null = null;
 
-    async function shutdown() {
+    function shutdown(): Promise<void> {
 
-      if (shutdownStarted) {
-        return;
+      if (shutdownPromise) {
+        return shutdownPromise;
       }
 
-      shutdownStarted = true;
+      shutdownPromise = (async () => {
 
-      try {
-        await ingestion.stop();
-      }
-      catch (error) {
-        console.error("Error stopping ingestion:", error);
-        process.exitCode = 1;
-      }
+        try {
+          await ingestion.stop();
+        }
+        catch (error) {
+          console.error("Error stopping ingestion:", error);
+          process.exitCode = 1;
+        }
 
-      try {
-        await postgresConnection.disconnect();
-      }
-      catch (error) {
-        console.error("Error disconnecting PostgreSQL:", error);
-        process.exitCode = 1;
-      }
+        try {
+          await postgresConnection.disconnect();
+        }
+        catch (error) {
+          console.error("Error disconnecting PostgreSQL:", error);
+          process.exitCode = 1;
+        }
+
+      })()
+
+      return shutdownPromise;
     }
 
     function handlingError(message: string, err: unknown) {

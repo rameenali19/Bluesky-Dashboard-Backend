@@ -1,4 +1,4 @@
-import db from "../config/mongodb.js"
+import mongodbConnection from "../config/mongodb.js";
 import { ClientSession } from "mongodb"
 
 interface DashboardStats {
@@ -11,7 +11,7 @@ interface DashboardStats {
 async function statsHandler(table: "posts" | "likes" | "reposts", count: number, session: ClientSession) {
 
   if (count === 0) return;
-
+  const db = mongodbConnection.getDatabase();
   try {
 
     await db.collection<DashboardStats>("dashboard_stats").updateOne(

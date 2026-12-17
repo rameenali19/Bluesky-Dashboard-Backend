@@ -1,4 +1,4 @@
-import db from "../config/mongodb.js"
+import mongodbConnection from "../config/mongodb.js";
 import { ClientSession } from "mongodb"
 
 interface Posts {
@@ -13,7 +13,7 @@ interface Posts {
 async function postsHandler(posts: any[], session: ClientSession) {
 
   if (!posts.length) return 0;
-
+  const db = mongodbConnection.getDatabase();
   try {
     const operations = posts.map((p) => ({
       updateOne: {

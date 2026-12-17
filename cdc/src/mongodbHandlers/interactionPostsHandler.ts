@@ -1,4 +1,4 @@
-import db from "../config/mongodb.js";
+import mongodbConnection from "../config/mongodb.js";
 import { ClientSession } from "mongodb";
 import fetchingPosts from "../postgresHandler/fetchingPosts.js";
 import postsHandler from "./postsHandler.js";
@@ -17,7 +17,7 @@ async function interactionPostsHandler(data: any[], session: ClientSession,
   table: "like_count" | "repost_count") {
 
   if (!data.length) return;
-
+  const db = mongodbConnection.getDatabase();
   try {
 
     let uniqueUri: string[] = [];

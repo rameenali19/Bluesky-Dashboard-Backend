@@ -1,5 +1,5 @@
 import type { ClientSession } from "mongodb";
-import db from "../config/mongodb.js"
+import mongodbConnection from "../config/mongodb.js";
 import { extractKeywords } from "yake-ts";
 import { franc } from "franc";
 
@@ -13,7 +13,7 @@ interface Keywords {
 async function keywordHandler(posts: any[], session: ClientSession) {
 
   if (!posts.length) return;
-
+  const db = mongodbConnection.getDatabase();
   try {
 
     const keywordMap = new Map<string, {

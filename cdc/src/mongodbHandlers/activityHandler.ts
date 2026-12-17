@@ -1,5 +1,5 @@
 import type { ClientSession } from "mongodb";
-import db from "../config/mongodb.js"
+import mongodbConnection from "../config/mongodb.js";
 interface Activity {
   _id: Date,
   posts: number,
@@ -10,7 +10,7 @@ interface Activity {
 
 async function activityHandler(data: any[], table: "posts" | "likes" | "reposts", session: ClientSession) {
   if (!data.length) return;
-
+  const db = mongodbConnection.getDatabase();
   try {
 
     const time = new Map<number, number>();

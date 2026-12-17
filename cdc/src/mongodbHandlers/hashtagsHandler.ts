@@ -1,5 +1,5 @@
 import type { ClientSession } from "mongodb";
-import db from "../config/mongodb.js";
+import mongodbConnection from "../config/mongodb.js";
 
 interface Hashtags {
   hashtag: string,
@@ -11,7 +11,7 @@ interface Hashtags {
 async function hashtagsHandler(posts: any[], session: ClientSession) {
 
   if (!posts.length) return;
-
+  const db = mongodbConnection.getDatabase();
   try {
 
     const hashtagMap = new Map<string, {

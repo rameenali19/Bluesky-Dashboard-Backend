@@ -1,4 +1,4 @@
-export const CACHE_KEY = {
+export const CACHE_KEYS = {
   MOST_LIKED_POSTS: "dashboard:most_liked_posts",
   MOST_REPOSTED_POSTS: "dashboard:most_reposted_posts",
   ACTIVITY_PER_MINUTE: "dashboard:activity_per_minute",

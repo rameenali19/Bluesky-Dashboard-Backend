@@ -10,7 +10,7 @@ interface DashboardStats {
 
 class StatsRepository {
 
-  async statsHandler(table: "posts" | "likes" | "reposts", count: number, session: ClientSession) {
+  async updateDashboardStats(table: "posts" | "likes" | "reposts", count: number, session: ClientSession) {
 
     if (count === 0) return;
     const db = mongodbConnection.getDatabase();

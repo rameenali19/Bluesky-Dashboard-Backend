@@ -1,17 +1,18 @@
 import { Worker } from "bullmq";
-import redisConfig from "../config/redis.js";
 import postsHandler from "../mongodbHandlers/postsHandler.js";
+import redisConnection from "../config/redis.js";
 import statsHandler from "../mongodbHandlers/statsHandler.js";
 import activityHandler from "../mongodbHandlers/activityHandler.js";
 import keywordHandlers from "../mongodbHandlers/keywordHandler.js";
 import updatingPostsStatus from "../postgresHandler/updatingPostsStatus.js";
 import fetchUnsyncedPosts from "../unsyncedRowFetching/fetchUnsyncedPosts.js";
-import { client } from "../config/mongodb.js";
+import mongodbConnection from "../config/mongodb.js";
 import hashtagsHandler from "../mongodbHandlers/hashtagsHandler.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 
 const worker = new Worker("postsQueue", async (job) => {
 
+  const client = mongodbConnection.getClient();
 
   const posts = await fetchUnsyncedPosts();
 
@@ -44,7 +45,7 @@ const worker = new Worker("postsQueue", async (job) => {
   }
 
 }, {
-  connection: redisConfig,
+  connection: redisConnection.getRedisConfig(),
   concurrency: WORKER_CONCURRENCY
 });
 

@@ -1,7 +1,7 @@
 import { Worker } from "bullmq"
 import fetchUnsyncedReposts from "../unsyncedRowFetching/fetchUnsyncedReposts.js";
-import redisConfig from "../config/redis.js"
-import { client } from "../config/mongodb.js";
+import redisConnection from "../config/redis.js";
+import mongodbConnection from "../config/mongodb.js";
 import interactionPostsHandler from "../mongodbHandlers/interactionPostsHandler.js";
 import statsHandler from "../mongodbHandlers/statsHandler.js";
 import activityHandler from "../mongodbHandlers/activityHandler.js";
@@ -9,6 +9,8 @@ import updatingInteractionsStatus from "../postgresHandler/updatingInteractionsS
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 
 const worker = new Worker("repostsQueue", async (job) => {
+
+  const client = mongodbConnection.getClient();
 
   const reposts = await fetchUnsyncedReposts();
 
@@ -38,7 +40,7 @@ const worker = new Worker("repostsQueue", async (job) => {
   }
 },
   {
-    connection: redisConfig,
+    connection: redisConnection.getRedisConfig(),
     concurrency: WORKER_CONCURRENCY
   }
 );

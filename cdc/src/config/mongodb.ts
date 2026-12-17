@@ -61,6 +61,14 @@ class MongodbConnection {
     return this.database;
   }
 
+  getClient(): MongoClient {
+    if (!this.client) {
+      throw new Error("MongoDB connection has not been initialized");
+    }
+
+    return this.client;
+  }
+
   async disconnect(): Promise<void> {
 
     if (!this.client) return;

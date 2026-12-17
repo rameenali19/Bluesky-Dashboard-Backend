@@ -1,18 +1,16 @@
 import { Worker } from "bullmq"
 import mongodbConnection from "../config/mongodb.js";
-import fetchUnsyncedLikes from "../unsyncedRowFetching/fetchUnsyncedLikes.js"
 import redisConnection from "../config/redis.js";
-import statsHandler from "../mongodbHandlers/statsHandler.js";
-import activityHandler from "../mongodbHandlers/activityHandler.js";
-import updatingInteractionsStatus from "../postgresHandler/updatingInteractionsStatus.js";
-import interactionPostsHandler from "../mongodbHandlers/interactionPostsHandler.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
+import interactionRepository from "../repositories/interactionsRepository.js";
+import statsRepository from "../repositories/statsRepository.js";
+import activityRepository from "../repositories/activityRepository.js";
 
 const worker = new Worker("likesQueue", async (job) => {
 
   const client = mongodbConnection.getClient();
 
-  const likes = await fetchUnsyncedLikes();
+  const likes = await interactionRepository.fetchUnsyncedLikes();
 
   if (!likes?.length) return;
 
@@ -21,15 +19,15 @@ const worker = new Worker("likesQueue", async (job) => {
   try {
     await session.withTransaction(async () => {
 
-      await interactionPostsHandler(likes, session, "like_count");
+      await interactionRepository.updateInteractionCounts(likes, session, "like_count");
 
-      await statsHandler("likes", likes.length, session);
+      await statsRepository.updateDashboardStats("likes", likes.length, session);
 
-      await activityHandler(likes, "likes", session);
+      await activityRepository.updateActivityPerMinute(likes, "likes", session);
 
     });
 
-    await updatingInteractionsStatus(likes, "likes");
+    await interactionRepository.markInteractionsAsSynced(likes, "likes");
   }
   catch (error) {
     console.log("Likes worker failed: ", error)

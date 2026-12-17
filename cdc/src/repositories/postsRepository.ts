@@ -1,0 +1,137 @@
+import postgresConnection from "../config/postgresql.js";
+import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
+import mongodbConnection from "../config/mongodb.js";
+import type { ClientSession } from "mongodb"
+
+interface Posts {
+  _id: string,
+  like_count: number,
+  repost_count: number,
+  post_text: string,
+  created_at: Date,
+  updated_at: Date
+}
+
+class PostsRepository {
+
+  async fetchUnsyncedPosts() {
+
+    try {
+      const pool = postgresConnection.getPool();
+
+      const posts = await pool.query(`
+      UPDATE posts 
+      SET queued_at = NOW()
+      WHERE post_uri IN (
+            SELECT post_uri 
+            FROM posts
+            WHERE (mongodb_synced_at IS NULL 
+            OR
+            postgres_updated > mongodb_synced_at) 
+            AND 
+            deleted = false
+            AND 
+            (queued_at IS NULL
+            OR
+            queued_at < NOW() - INTERVAL '${QUEUE_TIMEOUT_MIN} minutes')
+            ORDER BY postgres_updated
+            LIMIT ${BATCH_SIZE} )
+            RETURNING *
+      `)
+
+      return posts.rows;
+
+    }
+
+    catch (error) {
+      console.log("Unsynced Posts fetching failed: ", error);
+      throw error;
+    }
+
+  }
+
+
+  async fetchPostsByUris(postUri: string[]) {
+
+    if (!postUri.length) return [];
+
+    try {
+      const pool = postgresConnection.getPool();
+      const posts = await pool.query(`
+      SELECT * 
+      FROM posts
+      WHERE post_uri = ANY ($1::TEXT[])
+      AND 
+      deleted = FALSE;
+      `, [postUri]);
+
+      return posts.rows;
+
+    }
+    catch (error) {
+      console.log("Cannot fetch the posts: ", error);
+      throw error;
+    }
+  }
+
+  async markPostsAsSynced(data: any[]) {
+
+    if (!data.length) return;
+
+    try {
+      const pool = postgresConnection.getPool();
+      const post_uri = data.map((d) => d.post_uri)
+
+      await pool.query(`
+      UPDATE posts 
+      SET mongodb_synced_at = queued_at,
+      queued_at = NULL
+      WHERE post_uri = ANY($1::TEXT[]);
+    `, [post_uri])
+
+    }
+
+    catch (error) {
+      console.error('Could not update Posts status:', error);
+      throw error;
+    }
+  };
+
+
+  async upsertPosts(posts: any[], session: ClientSession) {
+
+    if (!posts.length) return 0;
+    const db = mongodbConnection.getDatabase();
+    try {
+      const operations = posts.map((p) => ({
+        updateOne: {
+          filter: { _id: p.post_uri },
+          update: {
+            $set: {
+              post_text: p.post_text,
+              created_at: p.created_at,
+              updated_at: new Date()
+            },
+            $setOnInsert: {
+              like_count: 0,
+              repost_count: 0
+            }
+          },
+          upsert: true
+        }
+      }))
+
+      const result = await db.collection<Posts>("posts").bulkWrite(operations, { session });
+
+      return result.upsertedCount;
+    }
+    catch (error) {
+      console.log("Cannot handle post insertion in mongdb", error);
+      throw error;
+    }
+  }
+
+}
+
+const postsRepository = new PostsRepository();
+export default postsRepository;

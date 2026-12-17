@@ -1,42 +1,45 @@
 import { Worker } from "bullmq"
 import mongodbConnection from "../config/mongodb.js";
-import redisClient from "../config/redis.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 import interactionRepository from "../repositories/interactionsRepository.js";
 import statsRepository from "../repositories/statsRepository.js";
 import activityRepository from "../repositories/activityRepository.js";
+import type { ConnectionOptions } from "bullmq";
+import { QUEUE_NAMES } from "../constants/queue.js";
 
-const worker = new Worker("repostsQueue", async (job) => {
+function createRepostsWorker(connection: ConnectionOptions): Worker {
 
-  const client = mongodbConnection.getClient();
+  return new Worker(QUEUE_NAMES.REPOSTS, async (job) => {
 
-  const reposts = await interactionRepository.fetchUnsyncedReposts();
+    const client = mongodbConnection.getClient();
 
-  if (!reposts?.length) return;
+    const reposts = await interactionRepository.fetchUnsyncedReposts();
 
-  const session = client.startSession();
+    if (!reposts?.length) return;
 
-  try {
-    await session.withTransaction(async () => {
+    const session = client.startSession();
 
-      await interactionRepository.updateInteractionCounts(reposts, session, "repost_count");
+    try {
+      await session.withTransaction(async () => {
 
-      await statsRepository.updateDashboardStats("reposts", reposts.length, session);
+        await interactionRepository.updateInteractionCounts(reposts, session, "repost_count");
 
-      await activityRepository.updateActivityPerMinute(reposts, "reposts", session);
+        await statsRepository.updateDashboardStats("reposts", reposts.length, session);
 
-    });
+        await activityRepository.updateActivityPerMinute(reposts, "reposts", session);
 
-    await interactionRepository.markInteractionsAsSynced(reposts, "reposts");
-  }
-  finally {
-    await session.endSession();
-  }
-},
-  {
-    connection: redisClient.getRedisConfig(),
-    concurrency: WORKER_CONCURRENCY
-  }
-);
+      });
 
-export default worker;
+      await interactionRepository.markInteractionsAsSynced(reposts, "reposts");
+    }
+    finally {
+      await session.endSession();
+    }
+  },
+    {
+      connection,
+      concurrency: WORKER_CONCURRENCY
+    }
+  );
+}
+export default createRepostsWorker;

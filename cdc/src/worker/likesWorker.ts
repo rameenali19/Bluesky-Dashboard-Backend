@@ -1,42 +1,47 @@
 import { Worker } from "bullmq"
 import mongodbConnection from "../config/mongodb.js";
-import redisClient from "../config/redis.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 import interactionRepository from "../repositories/interactionsRepository.js";
 import statsRepository from "../repositories/statsRepository.js";
 import activityRepository from "../repositories/activityRepository.js";
+import type { ConnectionOptions } from "bullmq";
+import { QUEUE_NAMES } from "../constants/queue.js";
 
-const worker = new Worker("likesQueue", async (job) => {
 
-  const client = mongodbConnection.getClient();
+function createLikesWorker(connection: ConnectionOptions): Worker {
 
-  const likes = await interactionRepository.fetchUnsyncedLikes();
+  return new Worker(QUEUE_NAMES.LIKES, async (job) => {
 
-  if (!likes?.length) return;
+    const client = mongodbConnection.getClient();
 
-  const session = client.startSession();
+    const likes = await interactionRepository.fetchUnsyncedLikes();
 
-  try {
-    await session.withTransaction(async () => {
+    if (!likes?.length) return;
 
-      await interactionRepository.updateInteractionCounts(likes, session, "like_count");
+    const session = client.startSession();
 
-      await statsRepository.updateDashboardStats("likes", likes.length, session);
+    try {
+      await session.withTransaction(async () => {
 
-      await activityRepository.updateActivityPerMinute(likes, "likes", session);
+        await interactionRepository.updateInteractionCounts(likes, session, "like_count");
 
-    });
+        await statsRepository.updateDashboardStats("likes", likes.length, session);
 
-    await interactionRepository.markInteractionsAsSynced(likes, "likes");
-  }
-  finally {
-    await session.endSession();
-  }
-},
-  {
-    connection: redisClient.getRedisConfig(),
-    concurrency: WORKER_CONCURRENCY
-  }
-);
+        await activityRepository.updateActivityPerMinute(likes, "likes", session);
 
-export default worker;
+      });
+
+      await interactionRepository.markInteractionsAsSynced(likes, "likes");
+    }
+    finally {
+      await session.endSession();
+    }
+  },
+    {
+      connection,
+      concurrency: WORKER_CONCURRENCY
+    }
+  );
+}
+
+export default createLikesWorker;

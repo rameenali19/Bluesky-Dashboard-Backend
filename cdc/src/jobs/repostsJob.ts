@@ -1,23 +1,28 @@
-import repostsQueue from "../queues/repostsQueue.js";
+import Job from "./job.js";
+import { QUEUE_NAMES } from "../constants/queue.js";
 import { MAX_ATTEMPTS, RETRY_DELAY_MS } from "../constants/cdc.js";
 
-async function repostsJob() {
+export default class RepostsJob extends Job {
+  constructor() {
+    super(QUEUE_NAMES.REPOSTS);
+  }
 
-  const job = await repostsQueue.add('repostSignal',
-    {
-      type: "syncReposts"
-    },
-    {
-      jobId: "repost-syncing",
-      attempts: MAX_ATTEMPTS,
-      backoff: {
-        type: "exponential",
-        delay: RETRY_DELAY_MS
+  async schedule(): Promise<void> {
+    await this.addJob(
+      "repostSignal",
+      {
+        type: "syncReposts"
       },
-      removeOnComplete: true,
-      removeOnFail: true
-    })
-
+      {
+        jobId: "repost-syncing",
+        attempts: MAX_ATTEMPTS,
+        backoff: {
+          type: "exponential",
+          delay: RETRY_DELAY_MS
+        },
+        removeOnComplete: true,
+        removeOnFail: true
+      }
+    );
+  }
 }
-
-export default repostsJob;

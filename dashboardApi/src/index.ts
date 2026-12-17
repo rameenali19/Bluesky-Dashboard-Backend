@@ -5,7 +5,6 @@ import cors from './middleware/cors.js'
 import errorHandler from './utils/errorHandler.js'
 import mongodbConnection from './config/mongodb.js'
 import postgresConnection from './config/postgresql.js'
-import redisConnection from './config/redis.js'
 
 const app = new Hono()
 
@@ -27,7 +26,6 @@ async function start() {
 
   await postgresConnection.connect();
   await mongodbConnection.connect();
-  await redisConnection.connect();
 
   const { default: router } = await import('./routes/index.js');
 
@@ -58,7 +56,6 @@ start().catch(async (error) => {
   console.error("Application startup failed:", error);
 
   await mongodbConnection.disconnect();
-  await postgresConnection.disconnect();
   await postgresConnection.disconnect();
 
   process.exitCode = 1;

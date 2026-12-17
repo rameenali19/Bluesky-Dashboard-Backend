@@ -1,4 +1,4 @@
-import { COLLECTIONS } from "../constants/collections.js"
+import { COLLECTIONS } from "../constants/collections.js";
 import mongodbConnection from "../config/mongodb.js";
 import postgresConnection from "../config/postgresql.js";
 
@@ -15,17 +15,16 @@ class PipelineService {
 
     return {
       dashboard, hashtags, keywords, activity
-    }
-
+    };
   };
 
   async getUnsyncedRows() {
     const result = await this.pool.query(`
-      SELECT 
+      SELECT
       (SELECT COUNT(*) FROM posts WHERE mongodb_synced_at IS NULL) AS posts,
       (SELECT COUNT(*) FROM likes WHERE mongodb_synced_at IS NULL) AS likes,
       (SELECT COUNT(*) FROM reposts WHERE mongodb_synced_at IS NULL) AS reposts
-      `);
+    `);
 
     return result.rows[0];
   };
@@ -34,8 +33,8 @@ class PipelineService {
     const result = await this.pool.query(`
       SELECT last_cursor
       FROM sync_state
-      WHERE id=1;
-      `);
+      WHERE id = 1;
+    `);
 
     return result.rows[0]?.last_cursor ?? null;
   };

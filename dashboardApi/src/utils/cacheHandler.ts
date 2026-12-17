@@ -4,28 +4,34 @@ import { CACHE_TTL } from "../constants/cache.js";
 class CacheHandler {
 
   async get<T>(key: string): Promise<T | null> {
+    try {
+      const client = redisConnection.getClient();
+      const cachedData = await client.get(key);
 
-    const client = redisConnection.getClient();
+      if (cachedData === null) return null;
 
-    const cachedData = await client.get(key);
+      return JSON.parse(cachedData) as T;
 
-    if (!cachedData) return null;
-
-    return JSON.parse(cachedData) as T;
-
+    } catch (error) {
+      console.error("Redis cache read error:", error);
+      return null;
+    }
   }
 
   async set(key: string, data: unknown): Promise<void> {
+    try {
+      const client = redisConnection.getClient();
 
-    const client = redisConnection.getClient();
+      await client.set(
+        key,
+        JSON.stringify(data),
+        "EX",
+        CACHE_TTL
+      );
 
-    await client.set(
-      key,
-      JSON.stringify(data),
-      "EX",
-      CACHE_TTL
-    );
-
+    } catch (error) {
+      console.error("Redis cache write error:", error);
+    }
   }
 
 }

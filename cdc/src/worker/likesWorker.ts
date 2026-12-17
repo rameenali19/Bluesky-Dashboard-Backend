@@ -1,6 +1,6 @@
 import { Worker } from "bullmq"
 import mongodbConnection from "../config/mongodb.js";
-import redisConnection from "../config/redis.js";
+import redisClient from "../config/redis.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 import interactionRepository from "../repositories/interactionsRepository.js";
 import statsRepository from "../repositories/statsRepository.js";
@@ -34,7 +34,7 @@ const worker = new Worker("likesQueue", async (job) => {
   }
 },
   {
-    connection: redisConnection.getRedisConfig(),
+    connection: redisClient.getRedisConfig(),
     concurrency: WORKER_CONCURRENCY
   }
 );

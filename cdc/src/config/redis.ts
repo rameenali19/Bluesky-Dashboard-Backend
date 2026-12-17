@@ -3,7 +3,7 @@ import { Redis } from 'ioredis';
 
 dotenv.config();
 
-class RedisConnection {
+class RedisClient {
 
   private client: Redis | null = null;
 
@@ -23,7 +23,8 @@ class RedisConnection {
 
     const client = new Redis({
       ...this.getRedisConfig(),
-      lazyConnect: true
+      lazyConnect: true,
+      retryStrategy: (times: number) => Math.min(times * 500, 5000)
     })
 
     try {
@@ -72,14 +73,14 @@ class RedisConnection {
       host: REDIS_HOST,
       port: Number(REDIS_PORT),
       password: REDIS_PASSWORD,
-      maxRetriesPerRequest: null
+      maxRetriesPerRequest: null,
+      retryStrategy: (times: number) => Math.min(times * 500, 5000)
     };
 
     return redisConfig;
   }
-
 }
 
-const redisConnection = new RedisConnection();
-export default redisConnection;
+const redisClient = new RedisClient();
+export default redisClient;
 

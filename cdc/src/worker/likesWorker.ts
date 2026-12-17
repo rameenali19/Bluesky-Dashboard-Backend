@@ -29,10 +29,6 @@ const worker = new Worker("likesQueue", async (job) => {
 
     await interactionRepository.markInteractionsAsSynced(likes, "likes");
   }
-  catch (error) {
-    console.log("Likes worker failed: ", error)
-    throw error;
-  }
   finally {
     await session.endSession();
   }

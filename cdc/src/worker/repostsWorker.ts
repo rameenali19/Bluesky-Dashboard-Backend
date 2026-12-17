@@ -1,18 +1,16 @@
 import { Worker } from "bullmq"
-import fetchUnsyncedReposts from "../unsyncedRowFetching/fetchUnsyncedReposts.js";
-import redisConnection from "../config/redis.js";
 import mongodbConnection from "../config/mongodb.js";
-import interactionPostsHandler from "../mongodbHandlers/interactionPostsHandler.js";
-import statsHandler from "../mongodbHandlers/statsHandler.js";
-import activityHandler from "../mongodbHandlers/activityHandler.js";
-import updatingInteractionsStatus from "../postgresHandler/updatingInteractionsStatus.js";
+import redisConnection from "../config/redis.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
+import interactionRepository from "../repositories/interactionsRepository.js";
+import statsRepository from "../repositories/statsRepository.js";
+import activityRepository from "../repositories/activityRepository.js";
 
 const worker = new Worker("repostsQueue", async (job) => {
 
   const client = mongodbConnection.getClient();
 
-  const reposts = await fetchUnsyncedReposts();
+  const reposts = await interactionRepository.fetchUnsyncedReposts();
 
   if (!reposts?.length) return;
 
@@ -21,19 +19,15 @@ const worker = new Worker("repostsQueue", async (job) => {
   try {
     await session.withTransaction(async () => {
 
-      await interactionPostsHandler(reposts, session, "repost_count");
+      await interactionRepository.updateInteractionCounts(reposts, session, "repost_count");
 
-      await statsHandler("reposts", reposts.length, session);
+      await statsRepository.updateDashboardStats("reposts", reposts.length, session);
 
-      await activityHandler(reposts, "reposts", session);
+      await activityRepository.updateActivityPerMinute(reposts, "reposts", session);
 
     });
 
-
-    await updatingInteractionsStatus(reposts, "reposts");
-  }
-  catch (error) {
-    throw error;
+    await interactionRepository.markInteractionsAsSynced(reposts, "reposts");
   }
   finally {
     await session.endSession();

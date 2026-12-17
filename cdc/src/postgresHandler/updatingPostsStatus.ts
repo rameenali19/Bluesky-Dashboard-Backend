@@ -1,10 +1,11 @@
-import pool from "../config/postgresql.js";
+import postgresConnection from "../config/postgresql.js";
+
 async function updatingPostsStatus(data: any[]) {
 
   if (!data.length) return;
 
   try {
-
+    const pool = postgresConnection.getPool();
     const post_uri = data.map((d) => d.post_uri)
 
     await pool.query(`

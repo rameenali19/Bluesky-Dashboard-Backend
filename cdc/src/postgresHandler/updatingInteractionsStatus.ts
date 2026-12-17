@@ -1,10 +1,11 @@
-import pool from "../config/postgresql.js";
+import postgresConnection from "../config/postgresql.js";
 
 async function updatingInteractionsStatus(data: any[], table: "likes" | "reposts") {
 
   if (!data.length) return;
 
   try {
+    const pool = postgresConnection.getPool();
     const id = data.map((d) => d.id)
 
     await pool.query(`

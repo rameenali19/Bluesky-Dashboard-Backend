@@ -1,8 +1,9 @@
-import pool from "../config/postgresql.js";
+import postgresConnection from "../config/postgresql.js";
 import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
 async function fetchUnsyncedPosts() {
 
   try {
+    const pool = postgresConnection.getPool();
 
     const posts = await pool.query(`
       UPDATE posts 

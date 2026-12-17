@@ -1,11 +1,10 @@
-import pool from "../config/postgresql.js";
-
+import postgresConnection from "../config/postgresql.js";
 async function fetchingPosts(postUri: string[]) {
 
   if (!postUri.length) return [];
 
   try {
-
+    const pool = postgresConnection.getPool();
     const posts = await pool.query(`
       SELECT * 
       FROM posts

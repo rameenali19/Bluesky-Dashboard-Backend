@@ -12,7 +12,10 @@ export function routesHandler(
       route.path,
       async (c: Context) => {
         const result = await route.handler(c);
-        return c.json(result);
+        return c.json({
+          success: true,
+          data: result
+        });
       }
     )
   });

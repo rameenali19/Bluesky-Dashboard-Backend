@@ -1,4 +1,4 @@
-import { Context } from "hono";
+import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 
 class ErrorHandler {
@@ -9,8 +9,11 @@ class ErrorHandler {
     console.error(`[${c.req.method}] ${c.req.path} - ${statusCode}`, err);
 
     return c.json({
-      error: err instanceof HTTPException
-        ? err.message : "Internal Server Error"
+      success: false,
+      error: {
+        message: err instanceof HTTPException
+          ? err.message : "Internal Server Error"
+      }
     }, statusCode)
 
   }

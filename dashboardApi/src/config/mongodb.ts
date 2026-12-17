@@ -43,11 +43,8 @@ class MongodbConnection {
       this.client = client;
       this.database = client.db(MONGO_DB_NAME);
 
-      console.log("MongoDB connected successfully");
     }
     catch (error) {
-      console.error("MongoDB connection error:", error);
-
       await client.close();
       throw error;
     }

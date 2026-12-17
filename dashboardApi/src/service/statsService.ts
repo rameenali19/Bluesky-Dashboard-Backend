@@ -4,19 +4,22 @@ import type {
   ActivityPerMinute, TrendingHashtags, Posts,
   TrendingKeywords, DashboardStats
 } from "../types/mongodbDocuments.js";
+import mongodbConnection from "../config/mongodb.js";
 
 class StatsService {
 
+  private db = mongodbConnection.getDatabase();
+
   async getDashboardStats() {
 
-    const result = await db.collection<DashboardStats>(COLLECTIONS.DASHBOARD_STATS).findOne({});
+    const result = await this.db.collection<DashboardStats>(COLLECTIONS.DASHBOARD_STATS).findOne({});
     return result;
 
   };
 
   async getMostLikedPosts() {
 
-    const result = await db.collection<Posts>(COLLECTIONS.POSTS)
+    const result = await this.db.collection<Posts>(COLLECTIONS.POSTS)
       .find({})
       .sort({ like_count: -1 })
       .limit(10)
@@ -27,7 +30,7 @@ class StatsService {
 
   async getMostRepostedPosts() {
 
-    const result = await db.collection<Posts>(COLLECTIONS.POSTS)
+    const result = await this.db.collection<Posts>(COLLECTIONS.POSTS)
       .find({})
       .sort({ repost_count: -1 })
       .limit(10)
@@ -38,7 +41,7 @@ class StatsService {
 
   async getActivityPerMinute() {
 
-    const result = await db.collection<ActivityPerMinute>(COLLECTIONS.ACTIVITY_PER_MINUTE)
+    const result = await this.db.collection<ActivityPerMinute>(COLLECTIONS.ACTIVITY_PER_MINUTE)
       .find({})
       .sort({ _id: -1 })
       .limit(60)
@@ -49,7 +52,7 @@ class StatsService {
 
   async getKeywords() {
 
-    const latestHour = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
+    const latestHour = await this.db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
@@ -57,7 +60,7 @@ class StatsService {
 
     if (!latestHour.length) return [];
 
-    const result = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
+    const result = await this.db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
       .find({
         start: latestHour[0].start
       })
@@ -70,7 +73,7 @@ class StatsService {
 
   async getHashtags() {
 
-    const latestHour = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
+    const latestHour = await this.db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
@@ -78,7 +81,7 @@ class StatsService {
 
     if (!latestHour.length) return [];
 
-    const result = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
+    const result = await this.db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
       .find({
         start: latestHour[0].start
       })

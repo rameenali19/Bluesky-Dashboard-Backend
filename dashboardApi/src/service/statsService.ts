@@ -1,4 +1,3 @@
-import db from "../config/mongodb.js";
 import { COLLECTIONS } from "../constants/collections.js"
 import type {
   ActivityPerMinute, TrendingHashtags, Posts,

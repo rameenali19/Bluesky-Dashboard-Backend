@@ -1,5 +1,3 @@
-import pool from "../config/postgresql.js";
-import db from "../config/mongodb.js";
 import { COLLECTIONS } from "../constants/collections.js"
 import mongodbConnection from "../config/mongodb.js";
 import postgresConnection from "../config/postgresql.js";

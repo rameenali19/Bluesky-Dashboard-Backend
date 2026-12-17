@@ -1,22 +1,23 @@
+import type { Context } from "hono";
 import PipelineService from "../service/pipelineService.js";
 
 class PipelineController {
 
-  async getDocumentCount() {
+  async getDocumentCount(c:Context) {
 
     const result = await PipelineService.getDocumentCount();
     return result;
 
   };
 
-  async getUnsyncedRows() {
+  async getUnsyncedRows(c:Context) {
 
     const result = await PipelineService.getUnsyncedRows();
     return result;
 
   };
 
-  async getLastSeq() {
+  async getLastSeq(c:Context) {
 
     const result = await PipelineService.getLastSeq();
     return result;

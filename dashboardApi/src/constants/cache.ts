@@ -1,0 +1,9 @@
+export const CACHE_KEY = {
+  MOST_LIKED_POSTS: "dashboard:most_liked_posts",
+  MOST_REPOSTED_POSTS: "dashboard:most_reposted_posts",
+  ACTIVITY_PER_MINUTE: "dashboard:activity_per_minute",
+  TRENDING_KEYWORDS: "dashboard:trending_keywords",
+  DASHBOARD_STATS: "dashboard:dashboard_stats",
+  TRENDING_HASHTAGS: "dashboard:trending_hashtags"
+}
+export const CACHE_EX = 100;

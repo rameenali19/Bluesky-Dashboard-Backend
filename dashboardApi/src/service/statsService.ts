@@ -49,17 +49,17 @@ class StatsService {
 
   async getKeywords() {
 
-    const lastestHour = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
+    const latestHour = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
       .toArray();
 
-    if (!lastestHour.length) return [];
+    if (!latestHour.length) return [];
 
     const result = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
       .find({
-        start: lastestHour[0].start
+        start: latestHour[0].start
       })
       .sort({ post_count: -1 })
       .limit(10)
@@ -70,17 +70,17 @@ class StatsService {
 
   async getHashtags() {
 
-    const lastestHour = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
+    const latestHour = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
       .toArray();
 
-    if (!lastestHour.length) return [];
+    if (!latestHour.length) return [];
 
     const result = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
       .find({
-        start: lastestHour[0].start
+        start: latestHour[0].start
       })
       .sort({ post_count: -1 })
       .limit(10)

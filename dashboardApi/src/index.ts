@@ -3,6 +3,7 @@ import { Context, Hono } from 'hono'
 import logger from './middleware/logger.js'
 import cors from './middleware/cors.js'
 import router from './routes/index.js'
+import errorHandler from './utils/errorHandler.js'
 
 const app = new Hono()
 
@@ -13,11 +14,11 @@ app.use("*", cors);
 //routes
 app.route("/api", router);
 
+//Error Handler
 app.onError((error, c: Context) => {
-  console.log(error);
-  return c.json({
-    error: "Internal service error"
-  }, 500)
+
+  return errorHandler.handler(error, c);
+
 })
 
 const PORT = Number(process.env.PORT) || 3000;

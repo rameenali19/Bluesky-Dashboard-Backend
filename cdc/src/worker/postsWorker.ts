@@ -1,20 +1,18 @@
 import { Worker } from "bullmq";
-import postsHandler from "../mongodbHandlers/postsHandler.js";
 import redisConnection from "../config/redis.js";
-import statsHandler from "../mongodbHandlers/statsHandler.js";
-import activityHandler from "../mongodbHandlers/activityHandler.js";
-import keywordHandlers from "../mongodbHandlers/keywordHandler.js";
-import updatingPostsStatus from "../postgresHandler/updatingPostsStatus.js";
-import fetchUnsyncedPosts from "../unsyncedRowFetching/fetchUnsyncedPosts.js";
 import mongodbConnection from "../config/mongodb.js";
-import hashtagsHandler from "../mongodbHandlers/hashtagsHandler.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
+import statsRepository from "../repositories/statsRepository.js";
+import postsRepository from "../repositories/postsRepository.js";
+import activityRepository from "../repositories/activityRepository.js";
+import keywordsRepository from "../repositories/keywordsRepository.js";
+import hashtagsRepository from "../repositories/hashtagsRepository.js";
 
 const worker = new Worker("postsQueue", async (job) => {
 
   const client = mongodbConnection.getClient();
 
-  const posts = await fetchUnsyncedPosts();
+  const posts = await postsRepository.fetchUnsyncedPosts();
 
   if (!posts?.length) return;
 
@@ -23,22 +21,18 @@ const worker = new Worker("postsQueue", async (job) => {
   try {
     await session.withTransaction(async () => {
 
-      const postsInserted = await postsHandler(posts, session);
+      const postsInserted = await postsRepository.upsertPosts(posts, session);
 
-      await statsHandler("posts", postsInserted, session);
+      await statsRepository.updateDashboardStats("posts", postsInserted, session);
 
-      await activityHandler(posts, "posts", session);
+      await activityRepository.updateActivityPerMinute(posts, "posts", session);
 
-      await keywordHandlers(posts, session);
+      await keywordsRepository.updateTrendingKeywords(posts, session);
 
-      await hashtagsHandler(posts, session);
+      await hashtagsRepository.updateTrendingHashtags(posts, session);
     })
 
-    await updatingPostsStatus(posts);
-  }
-  catch (error) {
-    console.log("Posts worker failed: ", error);
-    throw error;
+    await postsRepository.markPostsAsSynced(posts);
   }
   finally {
     await session.endSession();

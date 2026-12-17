@@ -1,5 +1,5 @@
 import type { ClientSession } from "mongodb";
-import db from "../databaseConfig/mongoConfig.js"
+import db from "../config/mongodb.js"
 interface Activity {
   _id: Date,
   posts: number,

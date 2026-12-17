@@ -1,7 +1,7 @@
 import { Worker } from "bullmq"
 import fetchUnsyncedReposts from "../unsyncedRowFetching/fetchUnsyncedReposts.js";
-import redisConfig from "../redis/redisConfig.js"
-import { client } from "../databaseConfig/mongoConfig.js";
+import redisConfig from "../config/redis.js"
+import { client } from "../config/mongodb.js";
 import interactionPostsHandler from "../mongodbHandlers/interactionPostsHandler.js";
 import statsHandler from "../mongodbHandlers/statsHandler.js";
 import activityHandler from "../mongodbHandlers/activityHandler.js";

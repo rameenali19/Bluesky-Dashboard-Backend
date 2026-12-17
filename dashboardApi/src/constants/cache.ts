@@ -9,4 +9,4 @@ export const CACHE_KEYS = {
   PIPELINE_UNSYNCED_ROWS: "pipeline:unsynced-rows",
   PIPELINE_LAST_SEQ: "pipeline:last-seq"
 }
-export const CACHE_EX = 100;
+export const CACHE_TTL = 100;

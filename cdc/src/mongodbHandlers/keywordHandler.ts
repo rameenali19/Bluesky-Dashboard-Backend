@@ -1,5 +1,5 @@
 import type { ClientSession } from "mongodb";
-import db from "../databaseConfig/mongoConfig.js"
+import db from "../config/mongodb.js"
 import { extractKeywords } from "yake-ts";
 import { franc } from "franc";
 

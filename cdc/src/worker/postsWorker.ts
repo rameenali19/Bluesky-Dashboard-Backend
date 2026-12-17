@@ -1,12 +1,12 @@
 import { Worker } from "bullmq";
-import redisConfig from "../redis/redisConfig.js";
+import redisConfig from "../config/redis.js";
 import postsHandler from "../mongodbHandlers/postsHandler.js";
 import statsHandler from "../mongodbHandlers/statsHandler.js";
 import activityHandler from "../mongodbHandlers/activityHandler.js";
 import keywordHandlers from "../mongodbHandlers/keywordHandler.js";
 import updatingPostsStatus from "../postgresHandler/updatingPostsStatus.js";
 import fetchUnsyncedPosts from "../unsyncedRowFetching/fetchUnsyncedPosts.js";
-import { client } from "../databaseConfig/mongoConfig.js";
+import { client } from "../config/mongodb.js";
 import hashtagsHandler from "../mongodbHandlers/hashtagsHandler.js";
 import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 

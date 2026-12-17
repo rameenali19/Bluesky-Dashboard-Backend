@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import redisConfig from "../redis/redisConfig.js";
+import redisConfig from "../config/redis.js";
 
 const repostsQueue = new Queue("repostsQueue", {
   connection: redisConfig

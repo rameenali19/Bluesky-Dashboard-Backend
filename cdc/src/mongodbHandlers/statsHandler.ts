@@ -1,4 +1,4 @@
-import db from "../databaseConfig/mongoConfig.js"
+import db from "../config/mongodb.js"
 import { ClientSession } from "mongodb"
 
 interface DashboardStats {

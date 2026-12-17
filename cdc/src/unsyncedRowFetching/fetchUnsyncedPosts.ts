@@ -1,4 +1,4 @@
-import pool from "../databaseConfig/postgresConfig.js";
+import pool from "../config/postgresql.js";
 import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
 async function fetchUnsyncedPosts() {
 

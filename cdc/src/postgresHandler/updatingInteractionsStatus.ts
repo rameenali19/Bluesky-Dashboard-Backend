@@ -1,4 +1,4 @@
-import pool from "../databaseConfig/postgresConfig.js";
+import pool from "../config/postgresql.js";
 
 async function updatingInteractionsStatus(data: any[], table: "likes" | "reposts") {
 

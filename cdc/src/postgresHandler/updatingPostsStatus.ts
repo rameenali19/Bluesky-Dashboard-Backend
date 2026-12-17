@@ -1,4 +1,4 @@
-import pool from "../databaseConfig/postgresConfig.js";
+import pool from "../config/postgresql.js";
 async function updatingPostsStatus(data: any[]) {
 
   if (!data.length) return;

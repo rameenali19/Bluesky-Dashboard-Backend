@@ -4,6 +4,9 @@ export const CACHE_KEYS = {
   ACTIVITY_PER_MINUTE: "dashboard:activity_per_minute",
   TRENDING_KEYWORDS: "dashboard:trending_keywords",
   DASHBOARD_STATS: "dashboard:dashboard_stats",
-  TRENDING_HASHTAGS: "dashboard:trending_hashtags"
+  TRENDING_HASHTAGS: "dashboard:trending_hashtags",
+  PIPELINE_DOCUMENT_COUNT: "pipeline:document-count",
+  PIPELINE_UNSYNCED_ROWS: "pipeline:unsynced-rows",
+  PIPELINE_LAST_SEQ: "pipeline:last-seq"
 }
 export const CACHE_EX = 100;

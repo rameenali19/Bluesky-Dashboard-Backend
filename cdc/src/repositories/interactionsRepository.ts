@@ -2,6 +2,9 @@ import mongodbConnection from "../config/mongodb.js";
 import type { ClientSession } from "mongodb";
 import statsRepository from "./statsRepository.js";
 import postsRepository from "./postsRepository.js";
+import postgresConnection from "../config/postgresql.js";
+import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
+
 
 interface Posts {
   _id: string,
@@ -21,19 +24,14 @@ class InteractionRepository {
     const db = mongodbConnection.getDatabase();
     try {
 
-      let uniqueUri: string[] = [];
-      for (const d of data) {
-        if (!uniqueUri.includes(d.target_post_uri)) {
-          uniqueUri.push(d.target_post_uri);
-        }
-      }
+      const uniqueUri = [...new Set(data.map((d) => d.target_post_uri))];
 
       const posts = await postsRepository.fetchPostsByUris(uniqueUri);
 
       const insertedPosts = await postsRepository.upsertPosts(posts, session);
 
       if (insertedPosts) {
-        await statsRepository.statsHandler("posts", insertedPosts, session)
+        await statsRepository.updateDashboardStats("posts", insertedPosts, session)
       }
 
       const countMap = new Map<string, number>();
@@ -62,6 +60,109 @@ class InteractionRepository {
       console.log("Cannot handle interaction increase: ", error);
       throw error;
     }
+  }
+
+  async markInteractionsAsSynced(data: any[], table: "likes" | "reposts") {
+
+    if (!data.length) return;
+
+    try {
+      const pool = postgresConnection.getPool();
+      const id = data.map((d) => d.id)
+
+      await pool.query(`
+      UPDATE ${table}
+      SET mongodb_synced_at = queued_at,
+      queued_at = NULL
+      WHERE id = ANY($1::BIGINT[]);
+    `, [id])
+    }
+
+    catch (error) {
+      console.log("Could not update interaction status: ", error);
+      throw error;
+    }
+  }
+
+
+  async fetchUnsyncedLikes() {
+
+    try {
+      const pool = postgresConnection.getPool();
+
+      const likes = await pool.query(`
+      UPDATE likes 
+      SET queued_at = NOW()
+      WHERE id IN (
+            SELECT id 
+            FROM likes
+            WHERE (mongodb_synced_at IS NULL 
+            OR
+            postgres_updated > mongodb_synced_at) 
+            AND 
+            deleted = false
+            AND 
+            (queued_at IS NULL
+            OR
+            queued_at < NOW() - INTERVAL '${QUEUE_TIMEOUT_MIN} minutes')
+            AND target_post_uri IN ( 
+            SELECT l.target_post_uri
+            FROM likes l
+            JOIN posts p ON p.post_uri = l.target_post_uri AND p.deleted = false
+            )
+            LIMIT ${BATCH_SIZE} )
+            RETURNING *`)
+
+      return likes.rows;
+
+    }
+
+    catch (error) {
+      console.log("Unsynced Likes fetching failed: ", error);
+      throw error;
+    }
+
+  }
+
+
+  async fetchUnsyncedReposts() {
+
+    try {
+      const pool = postgresConnection.getPool();
+
+      const reposts = await pool.query(`
+      UPDATE reposts 
+      SET queued_at = NOW()
+      WHERE id IN (
+            SELECT id 
+            FROM reposts
+            WHERE (mongodb_synced_at IS NULL 
+            OR
+            postgres_updated > mongodb_synced_at) 
+            AND 
+            deleted = false
+            AND 
+            (queued_at IS NULL
+            OR
+            queued_at < NOW() - INTERVAL '${QUEUE_TIMEOUT_MIN} minutes')
+            AND target_post_uri IN ( 
+            SELECT r.target_post_uri
+            FROM reposts r
+            JOIN posts p ON p.post_uri = r.target_post_uri AND p.deleted = false
+            )
+            LIMIT ${BATCH_SIZE} )
+            RETURNING *
+      `)
+
+      return reposts.rows;
+
+    }
+
+    catch (error) {
+      console.log("Unsynced Reposts fetching failed: ", error);
+      throw error;
+    }
+
   }
 
 }

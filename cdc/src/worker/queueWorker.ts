@@ -1,11 +1,8 @@
-import { Worker } from "bullmq";
+import type { Worker } from "bullmq";
 import redisClient from "../config/redis.js";
-import { QUEUE_NAMES } from "../constants/queue.js";
-import { WORKER_CONCURRENCY } from "../constants/cdc.js";
-
-import postsWorker from "./postsWorker.js";
-import likesWorker from "./likesWorker.js";
-import repostsWorker from "./repostsWorker.js";
+import createPostsWorker from "./postsWorker.js";
+import createLikesWorker from "./likesWorker.js";
+import createRepostsWorker from "./repostsWorker.js";
 
 class QueueWorkers {
 
@@ -17,9 +14,9 @@ class QueueWorkers {
     const connection = redisClient.getRedisConfig();
 
     this.workers = [
-      postsWorker(connection),
-      likesWorker(connection),
-      repostsWorker(connection)
+      createPostsWorker(connection),
+      createLikesWorker(connection),
+      createRepostsWorker(connection)
     ];
   }
 

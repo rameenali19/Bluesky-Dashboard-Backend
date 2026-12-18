@@ -1,5 +1,10 @@
-import type { Queue, JobsOptions } from "bullmq";
+import type { Queue } from "bullmq";
 import queueService from "../queues/queueService.js";
+import {
+  MAX_ATTEMPTS,
+  RETRY_DELAY_MS,
+  SCHEDULE_CRON
+} from "../constants/cdc.js";
 
 export default abstract class Job {
 
@@ -8,13 +13,32 @@ export default abstract class Job {
   constructor(queueName: string) {
     this.queue = queueService.getQueue(queueName);
   }
+
   protected async addJob(
+    schedulerId: string,
     jobName: string,
-    data: object,
-    options: JobsOptions
+    data: object
   ): Promise<void> {
 
-    await this.queue.add(jobName, data, options);
+    await this.queue.upsertJobScheduler(
+      schedulerId,
+      {
+        pattern: SCHEDULE_CRON
+      },
+      {
+        name: jobName,
+        data,
+        opts: {
+          attempts: MAX_ATTEMPTS,
+          backoff: {
+            type: "exponential",
+            delay: RETRY_DELAY_MS
+          },
+          removeOnComplete: true,
+          removeOnFail: true
+        }
+      }
+    );
   }
 
   abstract schedule(): Promise<void>;

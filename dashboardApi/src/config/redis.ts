@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { Redis } from 'ioredis';
+import logger from "./logger.js";
 
 dotenv.config();
 
@@ -32,7 +33,7 @@ class RedisConnection {
     }
 
     catch (error) {
-      console.error("Redis connection error:", error);
+      logger.error({ err: error }, "Redis connection error");
       client.disconnect();
       throw error;
     }

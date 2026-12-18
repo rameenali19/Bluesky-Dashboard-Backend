@@ -13,7 +13,8 @@
     "hono": "^4.13.16",
     "ioredis": "^6.1.0",
     "mongodb": "^7.9.1",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "pino": "^10.4.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

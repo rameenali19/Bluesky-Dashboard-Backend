@@ -1,10 +1,14 @@
 import { createMiddleware } from "hono/factory";
+import logger from "../config/logger.js";
 
-const logger = createMiddleware(async (c, next) => {
+const requestLogger = createMiddleware(async (c, next) => {
 
-  console.log(`[${c.req.method}] ${c.req.url}`)
+  logger.info({
+    method: c.req.method,
+    path: c.req.path
+  }, "Incoming request");
+
   await next();
-
 });
 
-export default logger;
+export default requestLogger;

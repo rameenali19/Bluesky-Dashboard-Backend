@@ -1,5 +1,6 @@
 import redisConnection from "../config/redis.js";
-import { CACHE_EX } from "../constants/cache.js";
+import { CACHE_TTL } from "../constants/cache.js";
+import logger from "../config/logger.js";
 
 class CacheHandler {
 
@@ -16,7 +17,7 @@ class CacheHandler {
     }
 
     catch (error) {
-      console.error("Redis cache retrieval error:", error);
+      logger.warn({ err: error, key }, "Redis cache retrieval error");
       return null;
     }
 
@@ -31,12 +32,12 @@ class CacheHandler {
         key,
         JSON.stringify(data),
         "EX",
-        CACHE_EX
+        CACHE_TTL
       );
     }
 
     catch (error) {
-      console.error("Redis cache storage error:", error);
+      logger.warn({ err: error, key }, "Redis cache storage error");
     }
 
   }

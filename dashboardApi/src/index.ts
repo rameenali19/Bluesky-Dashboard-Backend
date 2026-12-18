@@ -1,16 +1,17 @@
 import { serve } from '@hono/node-server'
-import { Context, Hono } from 'hono'
-import logger from './middleware/logger.js'
+import { type Context, Hono } from 'hono'
+import requestLogger from './middleware/logger.js'
 import cors from './middleware/cors.js'
 import errorHandler from './utils/errorHandler.js'
 import mongodbConnection from './config/mongodb.js'
 import postgresConnection from './config/postgresql.js'
 import redisConnection from './config/redis.js'
+import logger from './config/logger.js'
 
 const app = new Hono()
 
 //Middleware
-app.use("*", logger);
+app.use("*", requestLogger);
 app.use("*", cors);
 
 //Error Handler
@@ -37,10 +38,11 @@ async function start() {
     fetch: app.fetch,
     port: PORT
   }, (info) => {
-    console.log(`Server is running on ${info.port}`);
+    logger.info({ port: info.port }, "Dashboard API server is running");
   });
 
   const shutdown = (signal: string) => {
+    logger.info({ signal }, "Shutting down Dashboard API");
     server.close(async () => {
       await mongodbConnection.disconnect();
       await postgresConnection.disconnect();
@@ -55,7 +57,7 @@ async function start() {
 }
 
 start().catch(async (error) => {
-  console.error("Application startup failed:", error);
+  logger.fatal({ err: error }, "Application startup failed");
 
   await mongodbConnection.disconnect();
   await postgresConnection.disconnect();

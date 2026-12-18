@@ -4,7 +4,7 @@ import statsRepository from "./statsRepository.js";
 import postsRepository from "./postsRepository.js";
 import postgresConnection from "../config/postgresql.js";
 import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
-
+import logger from "../config/logger.js";
 
 interface Posts {
   _id: string,
@@ -57,7 +57,7 @@ class InteractionRepository {
       await db.collection<Posts>("posts").bulkWrite(operations, { session });
     }
     catch (error) {
-      console.log("Cannot handle interaction increase: ", error);
+      logger.error({ err: error }, "Failed to update interaction counts");
       throw error;
     }
   }
@@ -79,7 +79,7 @@ class InteractionRepository {
     }
 
     catch (error) {
-      console.log("Could not update interaction status: ", error);
+      logger.error({ err: error }, "Failed to mark interactions as synced");
       throw error;
     }
   }
@@ -118,7 +118,7 @@ class InteractionRepository {
     }
 
     catch (error) {
-      console.log("Unsynced Likes fetching failed: ", error);
+      logger.error({ err: error }, "Failed to fetch unsynced likes");
       throw error;
     }
 
@@ -159,7 +159,7 @@ class InteractionRepository {
     }
 
     catch (error) {
-      console.log("Unsynced Reposts fetching failed: ", error);
+      logger.error({ err: error }, "Failed to fetch unsynced reposts");
       throw error;
     }
 

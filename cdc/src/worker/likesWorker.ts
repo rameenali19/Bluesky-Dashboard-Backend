@@ -6,6 +6,7 @@ import statsRepository from "../repositories/statsRepository.js";
 import activityRepository from "../repositories/activityRepository.js";
 import type { ConnectionOptions } from "bullmq";
 import { QUEUE_NAMES } from "../constants/queue.js";
+import logger from "../config/logger.js";
 
 
 function createLikesWorker(connection: ConnectionOptions): Worker {
@@ -30,8 +31,11 @@ function createLikesWorker(connection: ConnectionOptions): Worker {
         await activityRepository.updateActivityPerMinute(likes, "likes", session);
 
       });
-
       await interactionRepository.markInteractionsAsSynced(likes, "likes");
+    }
+    catch (error) {
+      logger.error({ err: error, jobId: job.id }, "Likes worker job failed");
+      throw error;
     }
     finally {
       await session.endSession();

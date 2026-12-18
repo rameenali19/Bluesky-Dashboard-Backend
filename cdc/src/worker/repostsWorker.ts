@@ -6,6 +6,7 @@ import statsRepository from "../repositories/statsRepository.js";
 import activityRepository from "../repositories/activityRepository.js";
 import type { ConnectionOptions } from "bullmq";
 import { QUEUE_NAMES } from "../constants/queue.js";
+import logger from "../config/logger.js";
 
 function createRepostsWorker(connection: ConnectionOptions): Worker {
 
@@ -31,6 +32,10 @@ function createRepostsWorker(connection: ConnectionOptions): Worker {
       });
 
       await interactionRepository.markInteractionsAsSynced(reposts, "reposts");
+    }
+    catch (error) {
+      logger.error({ err: error, jobId: job.id }, "Reposts worker job failed");
+      throw error;
     }
     finally {
       await session.endSession();

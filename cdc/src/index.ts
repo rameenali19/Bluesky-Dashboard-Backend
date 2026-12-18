@@ -1,8 +1,7 @@
-
 import postgresConnection from "./config/postgresql.js";
 import mongodbConnection from "./config/mongodb.js";
 import redisClient from "./config/redis.js";
-
+import logger from "./config/logger.js";
 import queueService from "./queues/queueService.js";
 import queueWorkers from "./worker/queueWorker.js";
 import scheduler from "./schedulers/scheduler.js";
@@ -19,35 +18,35 @@ async function shutdown(): Promise<void> {
     try {
       await queueWorkers.close();
     } catch (error) {
-      console.error("Error closing workers:", error);
+      logger.error({ err: error }, "Error closing workers");
       process.exitCode = 1;
     }
 
     try {
       await queueService.close();
     } catch (error) {
-      console.error("Error closing queues:", error);
+      logger.error({ err: error }, "Error closing queues");
       process.exitCode = 1;
     }
 
     try {
       await redisClient.disconnect();
     } catch (error) {
-      console.error("Error disconnecting Redis:", error);
+      logger.error({ err: error }, "Error disconnecting Redis");
       process.exitCode = 1;
     }
 
     try {
       await mongodbConnection.disconnect();
     } catch (error) {
-      console.error("Error disconnecting MongoDB:", error);
+      logger.error({ err: error }, "Error disconnecting MongoDB");
       process.exitCode = 1;
     }
 
     try {
       await postgresConnection.disconnect();
     } catch (error) {
-      console.error("Error disconnecting PostgreSQL:", error);
+      logger.error({ err: error }, "Error disconnecting PostgreSQL");
       process.exitCode = 1;
     }
 
@@ -67,7 +66,7 @@ process.on("SIGINT", () => {
 
 // Handle unexpected errors.
 process.on("uncaughtException", (error) => {
-  console.error("Uncaught exception:", error);
+  logger.fatal({ err: error }, "Uncaught exception");
 
   void shutdown().finally(() => {
     process.exit(1);
@@ -75,7 +74,7 @@ process.on("uncaughtException", (error) => {
 });
 
 process.on("unhandledRejection", (reason) => {
-  console.error("Unhandled rejection:", reason);
+  logger.fatal({ err: reason }, "Unhandled rejection");
 
   void shutdown().finally(() => {
     process.exit(1);
@@ -97,7 +96,7 @@ async function start(): Promise<void> {
     await scheduler.initialize();
 
   } catch (error) {
-    console.error("CDC service startup failed:", error);
+    logger.fatal({ err: error }, "CDC service startup failed");
 
     await shutdown();
 

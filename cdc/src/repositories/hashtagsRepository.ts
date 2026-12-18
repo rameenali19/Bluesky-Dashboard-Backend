@@ -1,5 +1,6 @@
 import type { ClientSession } from "mongodb";
 import mongodbConnection from "../config/mongodb.js";
+import logger from "../config/logger.js";
 
 interface Hashtags {
   hashtag: string,
@@ -86,7 +87,7 @@ class HashtagsRepository {
 
     }
     catch (error) {
-      console.log("Cannot handle hashtags insertion: ", error);
+      logger.error({ err: error }, "Failed to insert trending hashtags");
       throw error;
     }
   };

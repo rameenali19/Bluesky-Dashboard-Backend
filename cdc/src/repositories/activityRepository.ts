@@ -1,5 +1,6 @@
 import type { ClientSession } from "mongodb";
 import mongodbConnection from "../config/mongodb.js";
+import logger from "../config/logger.js";
 interface Activity {
   _id: Date,
   posts: number,
@@ -46,7 +47,7 @@ class ActivityRepository {
       await db.collection<Activity>("activity_per_minute").bulkWrite(operations, { session });
     }
     catch (error) {
-      console.log("activity handling", error);
+      logger.error({ err: error }, "Failed to update activity per minute");
       throw error;
     }
   }

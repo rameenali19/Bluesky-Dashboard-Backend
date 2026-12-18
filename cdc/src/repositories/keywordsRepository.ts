@@ -2,6 +2,7 @@ import type { ClientSession } from "mongodb";
 import mongodbConnection from "../config/mongodb.js";
 import { extractKeywords } from "yake-ts";
 import { franc } from "franc";
+import logger from "../config/logger.js";
 
 interface Keywords {
   keyword: string,
@@ -81,7 +82,7 @@ class KeywordsRepository {
 
     }
     catch (error) {
-      console.log("keywords ", error);
+      logger.error({ err: error }, "Failed to update trending keywords");
       throw error;
     }
   }

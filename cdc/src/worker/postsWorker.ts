@@ -8,6 +8,7 @@ import keywordsRepository from "../repositories/keywordsRepository.js";
 import hashtagsRepository from "../repositories/hashtagsRepository.js";
 import type { ConnectionOptions } from "bullmq";
 import { QUEUE_NAMES } from "../constants/queue.js";
+import logger from "../config/logger.js";
 
 function createPostsWorker(connection: ConnectionOptions): Worker {
   return new Worker(QUEUE_NAMES.POSTS, async (job) => {
@@ -35,6 +36,10 @@ function createPostsWorker(connection: ConnectionOptions): Worker {
       })
 
       await postsRepository.markPostsAsSynced(posts);
+    }
+    catch (error) {
+      logger.error({ err: error, jobId: job.id }, "Posts worker job failed");
+      throw error;
     }
     finally {
       await session.endSession();

@@ -1,5 +1,6 @@
 import mongodbConnection from "../config/mongodb.js";
 import type { ClientSession } from "mongodb"
+import logger from "../config/logger.js";
 
 interface DashboardStats {
   _id: number,
@@ -28,7 +29,7 @@ class StatsRepository {
 
     }
     catch (error) {
-      console.log("handling stats", error);
+      logger.error({ err: error }, "Failed to update dashboard stats");
       throw error;
     }
   }

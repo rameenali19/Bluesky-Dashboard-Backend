@@ -2,6 +2,7 @@ import postgresConnection from "../config/postgresql.js";
 import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
 import mongodbConnection from "../config/mongodb.js";
 import type { ClientSession } from "mongodb"
+import logger from "../config/logger.js";
 
 interface Posts {
   _id: string,
@@ -44,7 +45,7 @@ class PostsRepository {
     }
 
     catch (error) {
-      console.log("Unsynced Posts fetching failed: ", error);
+      logger.error({ err: error }, "Failed to fetch unsynced posts");
       throw error;
     }
 
@@ -69,7 +70,7 @@ class PostsRepository {
 
     }
     catch (error) {
-      console.log("Cannot fetch the posts: ", error);
+      logger.error({ err: error }, "Failed to fetch posts by URIs");
       throw error;
     }
   }
@@ -92,7 +93,7 @@ class PostsRepository {
     }
 
     catch (error) {
-      console.error('Could not update Posts status:', error);
+      logger.error({ err: error }, "Failed to mark posts as synced");
       throw error;
     }
   };
@@ -126,7 +127,7 @@ class PostsRepository {
       return result.upsertedCount;
     }
     catch (error) {
-      console.log("Cannot handle post insertion in mongdb", error);
+      logger.error({ err: error }, "Failed to upsert posts into MongoDB");
       throw error;
     }
   }

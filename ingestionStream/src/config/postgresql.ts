@@ -1,6 +1,7 @@
 import dotenv from 'dotenv'
 import { Pool } from 'pg';
 import type { PoolConfig } from 'pg';
+import logger from './logger.js';
 
 dotenv.config();
 
@@ -45,7 +46,7 @@ class PostgresConnection {
 
     //Handling unexpected pool errors
     pool.on("error", (error) => {
-      console.error("PostgreSQL pool error:", error);
+      logger.error({ err: error }, "PostgreSQL pool error");
     });
 
     //Verifying connectivity

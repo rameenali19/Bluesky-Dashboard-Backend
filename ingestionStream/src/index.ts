@@ -1,7 +1,6 @@
-
 import { ingestionService } from "./service/ingestionService.js";
-import postgresConnection from "./databaseConfig/postgresConfig.js";
-
+import postgresConnection from "./config/postgresql.js";
+import logger from "./config/logger.js";
 
 async function start() {
 
@@ -12,6 +11,7 @@ async function start() {
     databaseConnected = true;
 
     const ingestion = await ingestionService();
+    logger.info("Ingestion service started");
 
     let shutdownPromise: Promise<void> | null = null;
 
@@ -27,7 +27,7 @@ async function start() {
           await ingestion.stop();
         }
         catch (error) {
-          console.error("Error stopping ingestion:", error);
+          logger.error({ err: error }, "Error stopping ingestion");
           process.exitCode = 1;
         }
 
@@ -35,7 +35,7 @@ async function start() {
           await postgresConnection.disconnect();
         }
         catch (error) {
-          console.error("Error disconnecting PostgreSQL:", error);
+          logger.error({ err: error }, "Error disconnecting PostgreSQL");
           process.exitCode = 1;
         }
 
@@ -45,14 +45,14 @@ async function start() {
     }
 
     function handlingError(message: string, err: unknown) {
-      console.error(message, err);
+      logger.fatal({ err }, message);
       void shutdown().finally(() => {
         process.exit(1)
       })
     }
 
     ingestion.done.catch((error) => {
-      console.error("Jetstream stream failed:", error);
+      logger.fatal({ err: error }, "Jetstream stream failed");
       process.exitCode = 1;
       void shutdown();
     });
@@ -75,7 +75,7 @@ async function start() {
 
   }
   catch (error) {
-    console.error("Failed to start ingestion service:", error);
+    logger.fatal({ err: error }, "Failed to start ingestion service");
     process.exitCode = 1;
 
     if (databaseConnected) {
@@ -83,7 +83,7 @@ async function start() {
         await postgresConnection.disconnect();
       }
       catch (disconnectError) {
-        console.error("Error disconnecting PostgreSQL:", disconnectError);
+        logger.error({ err: disconnectError }, "Error disconnecting PostgreSQL");
       }
     }
   }

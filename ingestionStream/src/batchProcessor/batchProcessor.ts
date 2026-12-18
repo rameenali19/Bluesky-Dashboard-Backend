@@ -11,6 +11,7 @@ import interactionsHandler from '../postgresHandlers/interactionsHandler.js';
 import deleteEventHandler from '../postgresHandlers/deleteEventHandler.js';
 import pRetry from 'p-retry';
 import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
+import logger from '../config/logger.js';
 
 async function batchProcessor(event: any[]) {
 
@@ -122,7 +123,7 @@ async function batchProcessor(event: any[]) {
       // historyArr.push(historyData);
     }
     catch (error) {
-      console.log("Error in data insertion: ", error);
+      logger.error({ err: error }, "Error processing Jetstream event");
     }
   }
 

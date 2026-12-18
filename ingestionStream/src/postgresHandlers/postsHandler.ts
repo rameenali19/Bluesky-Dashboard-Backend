@@ -1,4 +1,4 @@
-import postgresConnection from '../databaseConfig/postgresConfig.js';
+import postgresConnection from '../config/postgresql.js';
 import type { PostArr } from '../types/jetstreamRecords.js';
 
 async function postsHandler(posts: PostArr[]) {

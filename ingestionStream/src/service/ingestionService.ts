@@ -2,6 +2,7 @@ import { Jetstream, type CursorStore, websocketTransport } from '@bsky/jetstream
 import batchProcessor from '../batchProcessor/batchProcessor.js';
 import cursorHandler from '../postgresHandlers/cursorHandler.js';
 import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
+import logger from '../config/logger.js';
 
 const eventArr: any[] = [];
 
@@ -45,7 +46,7 @@ export async function ingestionService() {
         true
       )
       .catch((error) => {
-        console.log("Insertion failed: ", error);
+        logger.error({ err: error, batchSize: batch.length }, "Batch insertion failed");
         eventArr.unshift(...batch);
         return false;
       })
@@ -75,7 +76,7 @@ export async function ingestionService() {
       liveTransport: websocketTransport({
         idleTimeoutMs: 60_000,
         onReconnect: (err: Error, { attempt }: { attempt: number }) => {
-          console.warn(`reconnecting ${attempt}`, err)
+          logger.warn({ err, attempt }, "Jetstream reconnecting");
         },
         shouldReconnect: (err: Error, { attempt }: { attempt: number }) => attempt < 20,
       }),

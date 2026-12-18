@@ -1,4 +1,4 @@
-import postgresConnection from "../databaseConfig/postgresConfig.js";
+import postgresConnection from "../config/postgresql.js";
 import { CURSOR_REWIND_US, MAX_CURSOR_AGE } from "../constants/ingestion.js";
 
 async function cursorHandler() {

@@ -1,4 +1,4 @@
-import postgresConnection from '../databaseConfig/postgresConfig.js';
+import postgresConnection from '../config/postgresql.js';
 import type { InteractionArr } from '../types/jetstreamRecords.js';
 
 async function interactionHandler(events: InteractionArr[], eventType: string) {

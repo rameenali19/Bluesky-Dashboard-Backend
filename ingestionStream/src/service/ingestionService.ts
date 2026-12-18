@@ -1,6 +1,6 @@
-import { Jetstream, type CursorStore, websocketTransport } from '@bsky/jetstream'
+import { Jetstream, type CursorStore, websocketTransport } from '@bsky/jetstream';
 import batchProcessor from '../batchProcessor/batchProcessor.js';
-import cursorHandler from '../postgresHandlers/cursorHandler.js';
+import { getCursor } from '../repositories/ingestionStateRepository.js';
 import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
 
@@ -17,15 +17,17 @@ export async function ingestionService() {
   const jetstream = new Jetstream(jetstreamURL);
   const abortController = new AbortController();
 
-  let sequence: number | undefined = await cursorHandler();
+  let sequence: number | undefined = await getCursor();
   let insertionPromise: Promise<boolean> | null = null;
   let stopping = false;
   let stopPromise: Promise<void> | null = null;
 
   const cursor: CursorStore = {
-    load: async () => sequence,   // number | undefined
-    save: async (seq: number) => { sequence = seq },
-  }
+    load: async () => sequence,
+    save: async (seq: number) => {
+      sequence = seq;
+    },
+  };
 
   async function insert(max: number): Promise<boolean> {
 
@@ -42,11 +44,13 @@ export async function ingestionService() {
     let currentPromise: Promise<boolean>;
 
     currentPromise = batchProcessor(batch)
-      .then(() =>
-        true
-      )
+      .then(() => true)
       .catch((error) => {
-        logger.error({ err: error, batchSize: batch.length }, "Batch insertion failed");
+        logger.error(
+          { err: error, batchSize: batch.length },
+          'Batch insertion failed'
+        );
+
         eventArr.unshift(...batch);
         return false;
       })
@@ -54,7 +58,7 @@ export async function ingestionService() {
         if (insertionPromise === currentPromise) {
           insertionPromise = null;
         }
-      })
+      });
 
     insertionPromise = currentPromise;
     return currentPromise;
@@ -72,14 +76,26 @@ export async function ingestionService() {
         'app.bsky.feed.post',
         'app.bsky.feed.like',
         'app.bsky.feed.repost'
-      ], kinds: ['commit'], cursor, signal: abortController.signal,
+      ],
+
+      kinds: ['commit'],
+      cursor,
+      signal: abortController.signal,
+
       liveTransport: websocketTransport({
         idleTimeoutMs: 60_000,
+
         onReconnect: (err: Error, { attempt }: { attempt: number }) => {
-          logger.warn({ err, attempt }, "Jetstream reconnecting");
+          logger.warn(
+            { err, attempt },
+            'Jetstream reconnecting'
+          );
         },
-        shouldReconnect: (err: Error, { attempt }: { attempt: number }) => attempt < 20,
+
+        shouldReconnect: (err: Error, { attempt }: { attempt: number }) =>
+          attempt < 20,
       }),
+
     })) {
 
       if (stopping) break;
@@ -88,11 +104,11 @@ export async function ingestionService() {
 
       eventArr.push(evt);
 
-      const length = eventArr.length;
-      if (length >= BATCH_SIZE) {
+      if (eventArr.length >= BATCH_SIZE) {
         void insert(BATCH_SIZE);
       }
     }
+
   })();
 
   async function stop(): Promise<void> {
@@ -140,5 +156,5 @@ export async function ingestionService() {
   return {
     stop,
     done: stream
-  }
-} 
+  };
+}

@@ -1,10 +1,11 @@
 import postgresConnection from '../config/postgresql.js';
+import logger from '../config/logger.js';
 import type { HistoryArr } from '../types/jetstreamRecords.js';
 
-async function interactionHandler(events: HistoryArr[]) {
-
+async function insertJetstreamEvents(events: HistoryArr[]) {
   try {
     const pool = postgresConnection.getPool();
+
     const user_id = events.map((event) => event.user_id);
     const cursor = events.map((event) => event.cursor);
     const event_time = events.map((event) => event.event_time);
@@ -14,10 +15,13 @@ async function interactionHandler(events: HistoryArr[]) {
     const record_key = events.map((event) => event.record_key);
     const event_data = events.map((event) => event.event_data);
 
-    const result = await pool.query(`
-      INSERT INTO jetstream_events (user_id,cursor,event_time,event_type,collection_name,operation,record_key,event_data)
-        SELECT *
-        FROM UNNEST (
+    await pool.query(`
+      INSERT INTO jetstream_events (
+        user_id, cursor, event_time, event_type, collection_name,
+        operation, record_key, event_data
+      )
+      SELECT *
+      FROM UNNEST (
         $1::TEXT[],
         $2::BIGINT[],
         $3::TIMESTAMPTZ[],
@@ -26,15 +30,20 @@ async function interactionHandler(events: HistoryArr[]) {
         $6::TEXT[],
         $7::TEXT[],
         $8::JSONB[]
-        )
-        ON CONFLICT (cursor) 
-        DO NOTHING`,
-      [user_id, cursor, event_time, event_type, collection_name, operation, record_key, event_data]);
-  }
-  catch (error) {
-    console.error('Could not handle event:', error);
+      )
+      ON CONFLICT (cursor)
+      DO NOTHING`,
+      [user_id, cursor, event_time, event_type, collection_name,
+        operation, record_key, event_data]
+    );
+
+  } catch (error) {
+    logger.error(
+      { err: error, count: events.length },
+      'Could not insert Jetstream events'
+    );
     throw error;
   }
-};
+}
 
-export default interactionHandler;
+export default insertJetstreamEvents;

@@ -3,7 +3,7 @@ import { MongoClient, type Db } from 'mongodb';
 
 dotenv.config();
 
-class MongodbConnection {
+export default class MongodbConnection {
 
   private client: MongoClient | null = null;
   private database: Db | null = null;
@@ -73,6 +73,3 @@ class MongodbConnection {
   }
 
 }
-
-const mongodbConnection = new MongodbConnection();
-export default mongodbConnection;

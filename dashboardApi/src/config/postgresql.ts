@@ -5,7 +5,7 @@ import logger from "./logger.js";
 
 dotenv.config();
 
-class PostgresConnection {
+export default class PostgresConnection {
 
   private pool: Pool | null = null;
 
@@ -79,6 +79,3 @@ class PostgresConnection {
   }
 
 };
-
-const postgresConnection = new PostgresConnection();
-export default postgresConnection;

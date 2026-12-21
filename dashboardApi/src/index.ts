@@ -3,10 +3,14 @@ import { type Context, Hono } from 'hono'
 import requestLogger from './middleware/logger.js'
 import cors from './middleware/cors.js'
 import errorHandler from './utils/errorHandler.js'
-import mongodbConnection from './config/mongodb.js'
-import postgresConnection from './config/postgresql.js'
-import redisConnection from './config/redis.js'
+import RedisConnection from './config/redis.js'
+import PostgresConnection from './config/postgresql.js'
+import MongodbConnection from './config/mongodb.js'
 import logger from './config/logger.js'
+
+const postgresConnection = new PostgresConnection();
+const mongodbConnection = new MongodbConnection();
+const redisConnection = new RedisConnection();
 
 const app = new Hono()
 

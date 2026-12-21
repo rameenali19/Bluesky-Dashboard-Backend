@@ -1,5 +1,6 @@
 import Job from "./job.js";
 import { QUEUE_NAMES } from "../constants/queue.js";
+import { JOB_NAMES, SCHEDULER_IDS, JOB_TYPES } from "../constants/jobs.js";
 
 export default class RepostsJob extends Job {
 
@@ -9,9 +10,9 @@ export default class RepostsJob extends Job {
 
   async schedule(): Promise<void> {
     await this.addJob(
-      "repost-syncing",
-      "repostSignal",
-      { type: "syncReposts" }
+      SCHEDULER_IDS.REPOSTS,
+      JOB_NAMES.REPOSTS,
+      { type: JOB_TYPES.REPOSTS }
     );
   }
 }

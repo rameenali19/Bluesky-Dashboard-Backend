@@ -1,5 +1,6 @@
 import Job from "./job.js";
 import { QUEUE_NAMES } from "../constants/queue.js";
+import { JOB_NAMES, SCHEDULER_IDS, JOB_TYPES } from "../constants/jobs.js";
 
 export default class PostsJob extends Job {
 
@@ -9,9 +10,9 @@ export default class PostsJob extends Job {
 
   async schedule(): Promise<void> {
     await this.addJob(
-      "post-syncing",
-      "postSignal",
-      { type: "syncPosts" }
+      SCHEDULER_IDS.POSTS,
+      JOB_NAMES.POSTS,
+      { type: JOB_TYPES.POSTS }
     );
   }
 }

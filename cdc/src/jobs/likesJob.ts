@@ -1,5 +1,6 @@
 import Job from "./job.js";
 import { QUEUE_NAMES } from "../constants/queue.js";
+import { JOB_NAMES, SCHEDULER_IDS, JOB_TYPES } from "../constants/jobs.js";
 
 export default class LikesJob extends Job {
 
@@ -9,9 +10,9 @@ export default class LikesJob extends Job {
 
   async schedule(): Promise<void> {
     await this.addJob(
-      "like-syncing",
-      "likeSignal",
-      { type: "syncLikes" }
+      SCHEDULER_IDS.LIKES,
+      JOB_NAMES.LIKES,
+      { type: JOB_TYPES.LIKES }
     );
   }
 }

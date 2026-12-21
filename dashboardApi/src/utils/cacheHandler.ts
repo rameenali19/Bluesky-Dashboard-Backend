@@ -2,7 +2,7 @@ import redisConnection from "../config/redis.js";
 import { CACHE_TTL } from "../constants/cache.js";
 import logger from "../config/logger.js";
 
-class CacheHandler {
+export default class CacheHandler {
 
   async get<T>(key: string): Promise<T | null> {
 
@@ -43,6 +43,3 @@ class CacheHandler {
   }
 
 }
-
-const cacheHandler = new CacheHandler();
-export default cacheHandler;

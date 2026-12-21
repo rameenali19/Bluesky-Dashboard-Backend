@@ -6,11 +6,21 @@ import errorHandler from './utils/errorHandler.js'
 import RedisConnection from './config/redis.js'
 import PostgresConnection from './config/postgresql.js'
 import MongodbConnection from './config/mongodb.js'
+import CacheHandler from './utils/cacheHandler.js'
 import logger from './config/logger.js'
+import type { appContext } from './context/appContext.js'
 
 const postgresConnection = new PostgresConnection();
 const mongodbConnection = new MongodbConnection();
 const redisConnection = new RedisConnection();
+const cacheHandler = new CacheHandler();
+
+const appContext = {
+  postgres: postgresConnection,
+  mongodb: mongodbConnection,
+  redis: redisConnection,
+  cache: cacheHandler
+}
 
 const app = new Hono()
 
@@ -33,6 +43,10 @@ async function start() {
   await postgresConnection.connect();
   await mongodbConnection.connect();
   await redisConnection.connect();
+
+  const appContext = {
+
+  }
 
   const { default: router } = await import('./routes/index.js');
 

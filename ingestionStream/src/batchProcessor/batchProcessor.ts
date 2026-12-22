@@ -2,7 +2,7 @@ import type { PostArr, UserArr, InteractionArr, DeleteArr } from '../types/jetst
 import { insertPosts, deletePosts } from '../repositories/postsRepository.js';
 import insertUsers from '../repositories/usersRepository.js';
 import { insertInteractions, deleteInteractions } from '../repositories/interactionsRepository.js';
-import { updateCursor } from '../repositories/ingestionStateRepository.js';
+import IngestionStateRepository from '../repositories/ingestionStateRepository.js';
 import pRetry from 'p-retry';
 import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
@@ -18,6 +18,8 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   const deleteLikeArr: DeleteArr[] = [];
   const deleteRepostArr: DeleteArr[] = [];
   const extraPostArr: PostArr[] = [];
+
+  const ingestionStateRepository = new IngestionStateRepository();
 
   for (const evt of event) {
     try {
@@ -220,7 +222,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
 
   if (event.length !== 0) {
     await pRetry(
-      () => updateCursor(event[event.length - 1].seq),
+      () => ingestionStateRepository.updateCursor(event[event.length - 1].seq, appContext),
       {
         retries: MAX_RETRIES,
         minTimeout: RETRY_DELAY_MS,

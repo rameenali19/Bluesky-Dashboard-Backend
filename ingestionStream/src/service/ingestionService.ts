@@ -1,11 +1,12 @@
 import { Jetstream, type CursorStore, websocketTransport } from '@bsky/jetstream';
 import batchProcessor from '../batchProcessor/batchProcessor.js';
-import { getCursor } from '../repositories/ingestionStateRepository.js';
+import IngestionStateRepository from '../repositories/ingestionStateRepository.js';
 import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
 import type { AppContext } from '../types/appContext.js';
 
 const eventArr: any[] = [];
+const ingestionStateRepository = new IngestionStateRepository();
 
 export async function IngestionService(appContext: AppContext) {
 
@@ -18,7 +19,7 @@ export async function IngestionService(appContext: AppContext) {
   const jetstream = new Jetstream(jetstreamURL);
   const abortController = new AbortController();
 
-  let sequence: number | undefined = await getCursor();
+  let sequence: number | undefined = await ingestionStateRepository.getCursor(appContext);
   let insertionPromise: Promise<boolean> | null = null;
   let stopping = false;
   let stopPromise: Promise<void> | null = null;

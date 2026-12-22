@@ -1,14 +1,16 @@
-
 import postgresConnection from '../config/postgresql.js';
 import logger from '../config/logger.js';
 import type { UserArr } from '../types/jetstreamRecords.js';
+import type { AppContext } from '../types/appContext.js';
 
-async function insertUsers(users: UserArr[]) {
-  try {
-    const pool = postgresConnection.getPool();
-    const did = users.map((user) => user.id);
+export default class UsersRepository {
 
-    await pool.query(`
+  async insertUsers(users: UserArr[], appContext: AppContext) {
+    try {
+      const pool = appContext.postgres.getPool();
+      const did = users.map((user) => user.id);
+
+      await pool.query(`
       INSERT INTO users (id)
       SELECT *
       FROM UNNEST (
@@ -16,16 +18,15 @@ async function insertUsers(users: UserArr[]) {
       )
       ON CONFLICT (id)
       DO NOTHING`,
-      [did]
-    );
+        [did]
+      );
 
-  } catch (error) {
-    logger.error(
-      { err: error, count: users.length },
-      'Could not insert users'
-    );
-    throw error;
+    } catch (error) {
+      logger.error(
+        { err: error, count: users.length },
+        'Could not insert users'
+      );
+      throw error;
+    }
   }
 }
-
-export default insertUsers;

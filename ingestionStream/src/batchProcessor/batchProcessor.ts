@@ -1,6 +1,6 @@
 import type { PostArr, UserArr, InteractionArr, DeleteArr } from '../types/jetstreamRecords.js';
 import PostsRepository from '../repositories/postsRepository.js';
-import insertUsers from '../repositories/usersRepository.js';
+import UsersRepository from '../repositories/usersRepository.js';
 import InteractionsRepository from '../repositories/interactionsRepository.js';
 import IngestionStateRepository from '../repositories/ingestionStateRepository.js';
 import pRetry from 'p-retry';
@@ -22,6 +22,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   const ingestionStateRepository = new IngestionStateRepository();
   const interactionsRepository = new InteractionsRepository();
   const postsRepository = new PostsRepository();
+  const usersRepository = new UsersRepository();
 
   for (const evt of event) {
     try {
@@ -167,7 +168,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
 
 
   if (userArr.length !== 0) {
-    await pRetry(() => insertUsers(userArr), {
+    await pRetry(() => usersRepository.insertUsers(userArr, appContext), {
       retries: MAX_RETRIES,
       minTimeout: RETRY_DELAY_MS,
       factor: RETRY_FACTOR

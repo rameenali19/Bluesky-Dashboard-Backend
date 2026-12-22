@@ -1,16 +1,21 @@
-import { ingestionService } from "./service/ingestionService.js";
-import postgresConnection from "./config/postgresql.js";
+import { IngestionService } from "./service/ingestionService.js";
+import PostgresConnection from "./config/postgresql.js";
 import logger from "./config/logger.js";
+import type { AppContext } from "./types/appContext.js";
 
 async function start() {
 
   let databaseConnected = false;
+  const postgresConnection = new PostgresConnection();
+  const appContext: AppContext = {
+    postgres: postgresConnection
+  }
 
   try {
     await postgresConnection.connect();
     databaseConnected = true;
 
-    const ingestion = await ingestionService();
+    const ingestion = await IngestionService(appContext);
     logger.info("Ingestion service started");
 
     let shutdownPromise: Promise<void> | null = null;

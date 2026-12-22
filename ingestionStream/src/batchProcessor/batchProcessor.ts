@@ -6,8 +6,9 @@ import { updateCursor } from '../repositories/ingestionStateRepository.js';
 import pRetry from 'p-retry';
 import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
+import type { AppContext } from '../types/appContext.js';
 
-async function batchProcessor(event: any[]) {
+async function batchProcessor(event: any[], appContext: AppContext) {
 
   const postArr: PostArr[] = [];
   const likeArr: InteractionArr[] = [];

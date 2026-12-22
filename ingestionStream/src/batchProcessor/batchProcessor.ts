@@ -1,7 +1,7 @@
 import type { PostArr, UserArr, InteractionArr, DeleteArr } from '../types/jetstreamRecords.js';
 import { insertPosts, deletePosts } from '../repositories/postsRepository.js';
 import insertUsers from '../repositories/usersRepository.js';
-import { insertInteractions, deleteInteractions } from '../repositories/interactionsRepository.js';
+import InteractionsRepository from '../repositories/interactionsRepository.js';
 import IngestionStateRepository from '../repositories/ingestionStateRepository.js';
 import pRetry from 'p-retry';
 import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
@@ -20,6 +20,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   const extraPostArr: PostArr[] = [];
 
   const ingestionStateRepository = new IngestionStateRepository();
+  const interactionsRepository = new InteractionsRepository();
 
   for (const evt of event) {
     try {
@@ -181,7 +182,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   }
 
   if (likeArr.length !== 0) {
-    await pRetry(() => insertInteractions(likeArr, 'like'), {
+    await pRetry(() => interactionsRepository.insertInteractions(likeArr, 'like', appContext), {
       retries: MAX_RETRIES,
       minTimeout: RETRY_DELAY_MS,
       factor: RETRY_FACTOR
@@ -189,7 +190,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   }
 
   if (repostArr.length !== 0) {
-    await pRetry(() => insertInteractions(repostArr, 'repost'), {
+    await pRetry(() => interactionsRepository.insertInteractions(repostArr, 'repost', appContext), {
       retries: MAX_RETRIES,
       minTimeout: RETRY_DELAY_MS,
       factor: RETRY_FACTOR
@@ -197,7 +198,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   }
 
   if (deleteLikeArr.length !== 0) {
-    await pRetry(() => deleteInteractions(deleteLikeArr, 'like'), {
+    await pRetry(() => interactionsRepository.deleteInteractions(deleteLikeArr, 'like', appContext), {
       retries: MAX_RETRIES,
       minTimeout: RETRY_DELAY_MS,
       factor: RETRY_FACTOR
@@ -205,7 +206,7 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   }
 
   if (deleteRepostArr.length !== 0) {
-    await pRetry(() => deleteInteractions(deleteRepostArr, 'repost'), {
+    await pRetry(() => interactionsRepository.deleteInteractions(deleteRepostArr, 'repost', appContext), {
       retries: MAX_RETRIES,
       minTimeout: RETRY_DELAY_MS,
       factor: RETRY_FACTOR

@@ -1,30 +1,31 @@
 import postgresConnection from '../config/postgresql.js';
 import logger from '../config/logger.js';
-import type {
-  InteractionArr,
-  DeleteArr
-} from '../types/jetstreamRecords.js';
+import type { InteractionArr, DeleteArr } from '../types/jetstreamRecords.js';
+import type { AppContext } from '../types/appContext.js';
 
-async function insertInteractions(
-  events: InteractionArr[],
-  eventType: 'like' | 'repost'
-) {
-  try {
-    const pool = postgresConnection.getPool();
+export default class InteractionsRepository {
 
-    const user_id = events.map((event) => event.user_id);
-    const target_post_uri = events.map((event) => event.target_post_uri);
-    const record_key = events.map((event) => event.record_key);
-    const created_at = events.map((event) => event.created_at);
 
-    const tableObj = {
-      like: 'likes',
-      repost: 'reposts'
-    };
+  async insertInteractions(
+    events: InteractionArr[],
+    eventType: 'like' | 'repost', appContext: AppContext
+  ) {
+    try {
+      const pool = appContext.postgres.getPool();
 
-    const table = tableObj[eventType];
+      const user_id = events.map((event) => event.user_id);
+      const target_post_uri = events.map((event) => event.target_post_uri);
+      const record_key = events.map((event) => event.record_key);
+      const created_at = events.map((event) => event.created_at);
 
-    await pool.query(`
+      const tableObj = {
+        like: 'likes',
+        repost: 'reposts'
+      };
+
+      const table = tableObj[eventType];
+
+      await pool.query(`
       INSERT INTO ${table} (user_id, target_post_uri, record_key, created_at)
       SELECT *
       FROM UNNEST (
@@ -35,36 +36,36 @@ async function insertInteractions(
       )
       ON CONFLICT (user_id, record_key)
       DO NOTHING`,
-      [user_id, target_post_uri, record_key, created_at]
-    );
+        [user_id, target_post_uri, record_key, created_at]
+      );
 
-  } catch (error) {
-    logger.error(
-      { err: error, count: events.length, eventType },
-      'Could not insert interactions'
-    );
-    throw error;
+    } catch (error) {
+      logger.error(
+        { err: error, count: events.length, eventType },
+        'Could not insert interactions'
+      );
+      throw error;
+    }
   }
-}
 
-async function deleteInteractions(
-  events: DeleteArr[],
-  eventType: 'like' | 'repost'
-) {
-  try {
-    const pool = postgresConnection.getPool();
+  async deleteInteractions(
+    events: DeleteArr[],
+    eventType: 'like' | 'repost', appContext: AppContext
+  ) {
+    try {
+      const pool = appContext.postgres.getPool();
 
-    const user_id = events.map((event) => event.user_id);
-    const record_key = events.map((event) => event.record_key);
+      const user_id = events.map((event) => event.user_id);
+      const record_key = events.map((event) => event.record_key);
 
-    const tableObj = {
-      like: 'likes',
-      repost: 'reposts'
-    };
+      const tableObj = {
+        like: 'likes',
+        repost: 'reposts'
+      };
 
-    const table = tableObj[eventType];
+      const table = tableObj[eventType];
 
-    await pool.query(`
+      await pool.query(`
       UPDATE ${table} AS l
       SET
         deleted = TRUE,
@@ -75,16 +76,15 @@ async function deleteInteractions(
       ) AS d(user_id, record_key)
       WHERE d.user_id = l.user_id
       AND d.record_key = l.record_key`,
-      [user_id, record_key]
-    );
+        [user_id, record_key]
+      );
 
-  } catch (error) {
-    logger.error(
-      { err: error, count: events.length, eventType },
-      'Could not delete interactions'
-    );
-    throw error;
+    } catch (error) {
+      logger.error(
+        { err: error, count: events.length, eventType },
+        'Could not delete interactions'
+      );
+      throw error;
+    }
   }
 }
-
-export { insertInteractions, deleteInteractions };

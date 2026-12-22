@@ -7,7 +7,6 @@ import type { AppContext } from '../types/appContext.js';
 import type { Dependencies } from '../types/dependencies.js';
 
 const eventArr: any[] = [];
-const ingestionStateRepository = new IngestionStateRepository();
 
 export async function IngestionService(appContext: AppContext, dependencies: Dependencies) {
 
@@ -20,7 +19,7 @@ export async function IngestionService(appContext: AppContext, dependencies: Dep
   const jetstream = new Jetstream(jetstreamURL);
   const abortController = new AbortController();
 
-  let sequence: number | undefined = await ingestionStateRepository.getCursor(appContext);
+  let sequence: number | undefined = await dependencies.ingestionStateRepository.getCursor(appContext);
   let insertionPromise: Promise<boolean> | null = null;
   let stopping = false;
   let stopPromise: Promise<void> | null = null;

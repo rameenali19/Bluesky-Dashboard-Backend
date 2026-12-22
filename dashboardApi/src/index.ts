@@ -8,7 +8,7 @@ import PostgresConnection from './config/postgresql.js'
 import MongodbConnection from './config/mongodb.js'
 import CacheHandler from './utils/cacheHandler.js'
 import logger from './config/logger.js'
-import type { AppContext } from './context/appContext.js'
+import type { AppContext } from './types/appContext.js'
 
 const postgresConnection = new PostgresConnection();
 const mongodbConnection = new MongodbConnection();

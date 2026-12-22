@@ -1,7 +1,7 @@
 import { routesHandler } from "./routesHandler.js";
 import type { RouteConfig } from "../types/route.js";
 import { Hono } from "hono";
-import type { AppContext } from "../context/appContext.js";
+import type { AppContext } from "../types/appContext.js";
 
 
 export function createRouter(appContext: AppContext) {

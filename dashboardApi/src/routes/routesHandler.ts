@@ -1,6 +1,6 @@
 import { Context, Hono } from "hono";
 import type { RouteConfig } from "../types/route.js";
-import type { AppContext } from "../context/appContext.js";
+import type { AppContext } from "../types/appContext.js";
 import StatsController from "../controller/statsController.js";
 import PipelineController from "../controller/pipelineController.js";
 

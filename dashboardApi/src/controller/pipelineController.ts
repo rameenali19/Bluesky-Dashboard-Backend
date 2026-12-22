@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { AppContext } from "../context/appContext.js";
+import type { AppContext } from "../types/appContext.js";
 import PipelineService from "../service/pipelineService.js";
 
 const pipelineService = new PipelineService();

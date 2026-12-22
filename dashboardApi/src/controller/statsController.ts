@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import StatsService from "../service/statsService.js";
-import type { AppContext } from "../context/appContext.js";
+import type { AppContext } from "../types/appContext.js";
 
 const statsService = new StatsService();
 

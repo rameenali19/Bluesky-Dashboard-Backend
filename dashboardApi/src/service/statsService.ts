@@ -1,7 +1,7 @@
 import { COLLECTIONS } from "../constants/collections.js";
 import type { ActivityPerMinute, TrendingHashtags, Posts, TrendingKeywords, DashboardStats } from "../types/mongodbDocuments.js";
 import { CACHE_KEYS } from "../constants/cache.js";
-import type { AppContext } from "../context/appContext.js";
+import type { AppContext } from "../types/appContext.js";
 
 export default class StatsService {
 

@@ -1,8 +1,4 @@
 import type { PostArr, UserArr, InteractionArr, DeleteArr } from '../types/jetstreamRecords.js';
-import PostsRepository from '../repositories/postsRepository.js';
-import UsersRepository from '../repositories/usersRepository.js';
-import InteractionsRepository from '../repositories/interactionsRepository.js';
-import IngestionStateRepository from '../repositories/ingestionStateRepository.js';
 import pRetry from 'p-retry';
 import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
 import logger from '../config/logger.js';

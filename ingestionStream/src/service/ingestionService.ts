@@ -4,11 +4,12 @@ import IngestionStateRepository from '../repositories/ingestionStateRepository.j
 import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
 import type { AppContext } from '../types/appContext.js';
+import type { Dependencies } from '../types/dependencies.js';
 
 const eventArr: any[] = [];
 const ingestionStateRepository = new IngestionStateRepository();
 
-export async function IngestionService(appContext: AppContext) {
+export async function IngestionService(appContext: AppContext, dependencies: Dependencies) {
 
   const jetstreamURL = process.env.JETSTREAM_URL;
 
@@ -45,7 +46,7 @@ export async function IngestionService(appContext: AppContext) {
 
     let currentPromise: Promise<boolean>;
 
-    currentPromise = batchProcessor(batch, appContext)
+    currentPromise = batchProcessor(batch, appContext, dependencies)
       .then(() => true)
       .catch((error) => {
         logger.error(

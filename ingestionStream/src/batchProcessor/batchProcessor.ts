@@ -7,8 +7,9 @@ import pRetry from 'p-retry';
 import { MAX_RETRIES, RETRY_DELAY_MS, RETRY_FACTOR } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
 import type { AppContext } from '../types/appContext.js';
+import type { Dependencies } from '../types/dependencies.js';
 
-async function batchProcessor(event: any[], appContext: AppContext) {
+async function batchProcessor(event: any[], appContext: AppContext, dependencies: Dependencies) {
 
   const postArr: PostArr[] = [];
   const likeArr: InteractionArr[] = [];
@@ -19,10 +20,10 @@ async function batchProcessor(event: any[], appContext: AppContext) {
   const deleteRepostArr: DeleteArr[] = [];
   const extraPostArr: PostArr[] = [];
 
-  const ingestionStateRepository = new IngestionStateRepository();
-  const interactionsRepository = new InteractionsRepository();
-  const postsRepository = new PostsRepository();
-  const usersRepository = new UsersRepository();
+  const ingestionStateRepository = dependencies.ingestionStateRepository;
+  const interactionsRepository = dependencies.interactionsRepository;
+  const postsRepository = dependencies.postsRepository;
+  const usersRepository = dependencies.usersRepository;
 
   for (const evt of event) {
     try {

@@ -1,12 +1,28 @@
+import PostRepository from "./repositories/postsRepository.js";
+import UsersRepository from "./repositories/usersRepository.js";
+import InteractionsRepository from "./repositories/interactionsRepository.js";
+import IngestionStateRepository from "./repositories/ingestionStateRepository.js";
 import { IngestionService } from "./service/ingestionService.js";
 import PostgresConnection from "./config/postgresql.js";
 import logger from "./config/logger.js";
 import type { AppContext } from "./types/appContext.js";
+import type { Dependencies } from "./types/dependencies.js";
 
 async function start() {
 
   let databaseConnected = false;
   const postgresConnection = new PostgresConnection();
+  const ingestionStateRepository = new IngestionStateRepository();
+  const usersRepository = new UsersRepository();
+  const interactionsRepository = new InteractionsRepository();
+  const postsRepository = new PostRepository();
+
+  const dependencies: Dependencies = {
+    ingestionStateRepository,
+    usersRepository,
+    interactionsRepository,
+    postsRepository
+  };
   const appContext: AppContext = {
     postgres: postgresConnection
   }
@@ -15,7 +31,7 @@ async function start() {
     await postgresConnection.connect();
     databaseConnected = true;
 
-    const ingestion = await IngestionService(appContext);
+    const ingestion = await IngestionService(appContext, dependencies);
     logger.info("Ingestion service started");
 
     let shutdownPromise: Promise<void> | null = null;

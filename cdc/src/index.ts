@@ -1,6 +1,6 @@
-import postgresConnection from "./config/postgresql.js";
-import mongodbConnection from "./config/mongodb.js";
-import redisClient from "./config/redis.js";
+import PostgresConnection from "./config/postgresql.js";
+import MongoDBConnection from "./config/mongodb.js";
+import RedisClient from "./config/redis.js";
 import logger from "./config/logger.js";
 import queueService from "./queues/queueService.js";
 import queueWorkers from "./worker/queueWorker.js";
@@ -8,6 +8,15 @@ import scheduler from "./schedulers/scheduler.js";
 
 // Prevent multiple shutdown operations from running simultaneously.
 let shutdownPromise: Promise<void> | null = null;
+const postgresConnection = new PostgresConnection();
+const mongodbConnection = new MongoDBConnection();
+const redisClient = new RedisClient();
+
+const appContext = {
+  postgres: postgresConnection,
+  mongodb: mongodbConnection,
+  redis: redisClient,
+};
 
 async function shutdown(): Promise<void> {
 

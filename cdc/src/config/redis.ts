@@ -4,7 +4,7 @@ import logger from "./logger.js";
 
 dotenv.config();
 
-class RedisClient {
+export default class RedisClient {
 
   private client: Redis | null = null;
 
@@ -81,7 +81,4 @@ class RedisClient {
     return redisConfig;
   }
 }
-
-const redisClient = new RedisClient();
-export default redisClient;
 

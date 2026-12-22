@@ -8,14 +8,14 @@ import PostgresConnection from './config/postgresql.js'
 import MongodbConnection from './config/mongodb.js'
 import CacheHandler from './utils/cacheHandler.js'
 import logger from './config/logger.js'
-import type { appContext } from './context/appContext.js'
+import type { AppContext } from './context/appContext.js'
 
 const postgresConnection = new PostgresConnection();
 const mongodbConnection = new MongodbConnection();
 const redisConnection = new RedisConnection();
-const cacheHandler = new CacheHandler();
+const cacheHandler = new CacheHandler(redisConnection);
 
-const appContext = {
+const appContext: AppContext = {
   postgres: postgresConnection,
   mongodb: mongodbConnection,
   redis: redisConnection,
@@ -44,11 +44,9 @@ async function start() {
   await mongodbConnection.connect();
   await redisConnection.connect();
 
-  const appContext = {
+  const { createRouter } = await import('./routes/index.js');
 
-  }
-
-  const { default: router } = await import('./routes/index.js');
+  const router = createRouter(appContext);
 
   app.route("/api", router);
 

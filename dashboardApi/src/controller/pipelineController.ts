@@ -1,29 +1,30 @@
 import type { Context } from "hono";
+import type { AppContext } from "../context/appContext.js";
 import PipelineService from "../service/pipelineService.js";
 
-class PipelineController {
+const pipelineService = new PipelineService();
 
-  async getDocumentCount(c:Context) {
+export default class PipelineController {
 
-    const result = await PipelineService.getDocumentCount();
+  async getDocumentCount(c: Context, appContext: AppContext) {
+
+    const result = await pipelineService.getDocumentCount(appContext);
     return result;
 
   };
 
-  async getUnsyncedRows(c:Context) {
+  async getUnsyncedRows(c: Context, appContext: AppContext) {
 
-    const result = await PipelineService.getUnsyncedRows();
+    const result = await pipelineService.getUnsyncedRows(appContext);
     return result;
 
   };
 
-  async getLastSeq(c:Context) {
+  async getLastSeq(c: Context, appContext: AppContext) {
 
-    const result = await PipelineService.getLastSeq();
+    const result = await pipelineService.getLastSeq(appContext);
     return result;
 
   };
 
 }
-
-export default new PipelineController();

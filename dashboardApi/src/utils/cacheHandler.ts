@@ -1,13 +1,19 @@
-import redisConnection from "../config/redis.js";
 import { CACHE_TTL } from "../constants/cache.js";
 import logger from "../config/logger.js";
+import type RedisConnection from "../config/redis.js";
 
 export default class CacheHandler {
+
+  private redisConnection: RedisConnection;
+
+  constructor(redis: RedisConnection) {
+    this.redisConnection = redis;
+  }
 
   async get<T>(key: string): Promise<T | null> {
 
     try {
-      const client = redisConnection.getClient();
+      const client = this.redisConnection.getClient();
 
       const cacheData = await client.get(key);
 
@@ -26,7 +32,7 @@ export default class CacheHandler {
   async set(key: string, data: unknown): Promise<void> {
 
     try {
-      const client = redisConnection.getClient();
+      const client = this.redisConnection.getClient();
 
       await client.set(
         key,

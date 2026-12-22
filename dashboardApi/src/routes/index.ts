@@ -1,10 +1,16 @@
-import StatsController from "../controller/statsController.js";
-import PipelineController from "../controller/pipelineController.js";
 import { routesHandler } from "./routesHandler.js";
 import type { RouteConfig } from "../types/route.js";
 import { Hono } from "hono";
+import type { AppContext } from "../context/appContext.js";
 
-const router = new Hono();
+
+export function createRouter(appContext: AppContext) {
+
+  const router = new Hono();
+  routesHandler(router, routes, appContext);
+
+  return router;
+}
 
 export const routes: RouteConfig[] = [
 
@@ -12,67 +18,72 @@ export const routes: RouteConfig[] = [
   {
     path: "/stats/dashboard",
     method: "GET",
-    handler: (c) => StatsController.getDashboardStats(c)
+    controller: "StatsController",
+    handler: "getDashboardStats"
   },
 
   //Getting top 10 most liked posts
   {
     path: "/stats/most-liked-posts",
     method: "GET",
-    handler: (c) => StatsController.getMostLikedPosts(c)
+    controller: "StatsController",
+    handler: "getMostLikedPosts"
   },
 
   //Getting top 10 most reposted posts
   {
     path: "/stats/most-reposted-posts",
     method: "GET",
-    handler: (c) => StatsController.getMostRepostedPosts(c)
+    controller: "StatsController",
+    handler: "getMostRepostedPosts"
   },
 
   //Getting activity per minute
   {
     path: "/stats/activity-per-minute",
     method: "GET",
-    handler: (c) => StatsController.getActivityPerMinute(c)
+    controller: "StatsController",
+    handler: "getActivityPerMinute"
   },
 
   //Getting trending keywords
   {
     path: "/stats/keywords",
     method: "GET",
-    handler: (c) => StatsController.getKeywords(c)
+    controller: "StatsController",
+    handler: "getKeywords"
   },
 
   //Getting trending hashtags
   {
     path: "/stats/hashtags",
     method: "GET",
-    handler: (c) => StatsController.getHashtags(c)
+    controller: "StatsController",
+    handler: "getHashtags"
   },
 
   //Getting all document's count from mongodb
   {
     path: "/pipeline/document-count",
     method: "GET",
-    handler: (c) => PipelineController.getDocumentCount(c)
+    controller: "PipelineController",
+    handler: "getDocumentCount"
   },
 
   //Getting all unsynced rows count from postgresql
   {
     path: "/pipeline/unsynced-count",
     method: "GET",
-    handler: (c) => PipelineController.getUnsyncedRows(c)
+    controller: "PipelineController",
+    handler: "getUnsyncedRows"
   },
 
   //Getting last sequence value from postgresql
   {
     path: "/pipeline/last-seq",
     method: "GET",
-    handler: (c) => PipelineController.getLastSeq(c)
+    handler: "getLastSeq",
+    controller: "PipelineController",
   }
 
 ]
-
-routesHandler(router, routes);
-
-export default router;

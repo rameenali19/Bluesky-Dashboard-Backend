@@ -1,15 +1,13 @@
 import { COLLECTIONS } from "../constants/collections.js";
-import mongodbConnection from "../config/mongodb.js";
-import postgresConnection from "../config/postgresql.js";
-import cacheHandler from "../utils/cacheHandler.js";
 import { CACHE_KEYS } from "../constants/cache.js";
+import type { AppContext } from "../context/appContext.js";
 
-class PipelineService {
+export default class PipelineService {
 
-  private pool = postgresConnection.getPool();
-  private db = mongodbConnection.getDatabase();
+  async getDocumentCount(appContext: AppContext) {
 
-  async getDocumentCount() {
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<{
       dashboard: number;
@@ -20,10 +18,10 @@ class PipelineService {
 
     if (cacheData !== null) return cacheData;
 
-    const dashboard = await this.db.collection(COLLECTIONS.DASHBOARD_STATS).countDocuments({});
-    const hashtags = await this.db.collection(COLLECTIONS.TRENDING_HASHTAGS).countDocuments({});
-    const keywords = await this.db.collection(COLLECTIONS.TRENDING_KEYWORDS).countDocuments({});
-    const activity = await this.db.collection(COLLECTIONS.ACTIVITY_PER_MINUTE).countDocuments({});
+    const dashboard = await db.collection(COLLECTIONS.DASHBOARD_STATS).countDocuments({});
+    const hashtags = await db.collection(COLLECTIONS.TRENDING_HASHTAGS).countDocuments({});
+    const keywords = await db.collection(COLLECTIONS.TRENDING_KEYWORDS).countDocuments({});
+    const activity = await db.collection(COLLECTIONS.ACTIVITY_PER_MINUTE).countDocuments({});
 
     const result = { dashboard, hashtags, keywords, activity };
 
@@ -32,17 +30,20 @@ class PipelineService {
     return result;
   };
 
-  async getUnsyncedRows() {
+  async getUnsyncedRows(appContext: AppContext) {
 
-    const cacheData = cacheHandler.get<{
+    const pool = appContext.postgres.getPool();
+    const cacheHandler = appContext.cache;
+
+    const cacheData = await cacheHandler.get<{
       posts: string;
       likes: string;
       reposts: string;
-    }>(CACHE_KEYS.PIPELINE_UNSYNCED_ROWS)
+    }>(CACHE_KEYS.PIPELINE_UNSYNCED_ROWS);
 
     if (cacheData !== null) return cacheData;
 
-    const result = await this.pool.query(`
+    const result = await pool.query(`
       SELECT
       (SELECT COUNT(*) FROM posts WHERE mongodb_synced_at IS NULL) AS posts,
       (SELECT COUNT(*) FROM likes WHERE mongodb_synced_at IS NULL) AS likes,
@@ -56,13 +57,16 @@ class PipelineService {
     return data;
   };
 
-  async getLastSeq() {
+  async getLastSeq(appContext: AppContext) {
 
-    const cacheData = cacheHandler.get<string | null>(CACHE_KEYS.PIPELINE_LAST_SEQ);
+    const pool = appContext.postgres.getPool();
+    const cacheHandler = appContext.cache;
+
+    const cacheData = await cacheHandler.get<string | null>(CACHE_KEYS.PIPELINE_LAST_SEQ);
 
     if (cacheData !== null) return cacheData;
 
-    const result = await this.pool.query(`
+    const result = await pool.query(`
       SELECT last_cursor
       FROM sync_state
       WHERE id = 1;
@@ -76,5 +80,3 @@ class PipelineService {
   };
 
 }
-
-export default new PipelineService();

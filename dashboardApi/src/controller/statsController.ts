@@ -1,50 +1,51 @@
+import type { Context } from "hono";
 import StatsService from "../service/statsService.js";
-import { Context } from "hono";
+import type { AppContext } from "../context/appContext.js";
 
-class StatsController {
+const statsService = new StatsService();
 
-  async getDashboardStats(c: Context) {
+export default class StatsController {
 
-    const result = await StatsService.getDashboardStats();
+  async getDashboardStats(c: Context, appContext: AppContext) {
+
+    const result = await statsService.getDashboardStats(appContext);
     return result;
 
   };
 
-  async getMostLikedPosts(c: Context) {
+  async getMostLikedPosts(c: Context, appContext: AppContext) {
 
-    const result = await StatsService.getMostLikedPosts();
+    const result = await statsService.getMostLikedPosts(appContext);
     return result;
 
   };
 
-  async getMostRepostedPosts(c: Context) {
+  async getMostRepostedPosts(c: Context, appContext: AppContext) {
 
-    const result = await StatsService.getMostRepostedPosts();
+    const result = await statsService.getMostRepostedPosts(appContext);
     return result;
 
   };
 
-  async getActivityPerMinute(c: Context) {
+  async getActivityPerMinute(c: Context, appContext: AppContext) {
 
-    const result = await StatsService.getActivityPerMinute();
+    const result = await statsService.getActivityPerMinute(appContext);
     return result;
 
   };
 
-  async getKeywords(c: Context) {
+  async getKeywords(c: Context, appContext: AppContext) {
 
-    const result = await StatsService.getKeywords();
+    const result = await statsService.getKeywords(appContext);
     return result;
 
   };
 
-  async getHashtags(c: Context) {
+  async getHashtags(c: Context, appContext: AppContext) {
 
-    const result = await StatsService.getHashtags();
+    const result = await statsService.getHashtags(appContext);
     return result;
 
   };
 
 };
-
-export default new StatsController();

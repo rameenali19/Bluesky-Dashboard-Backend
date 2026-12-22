@@ -1,25 +1,19 @@
 import { COLLECTIONS } from "../constants/collections.js";
-import type {
-  ActivityPerMinute,
-  TrendingHashtags,
-  Posts,
-  TrendingKeywords,
-  DashboardStats
-} from "../types/mongodbDocuments.js";
-import mongodbConnection from "../config/mongodb.js";
-import cacheHandler from "../utils/cacheHandler.js";
+import type { ActivityPerMinute, TrendingHashtags, Posts, TrendingKeywords, DashboardStats } from "../types/mongodbDocuments.js";
 import { CACHE_KEYS } from "../constants/cache.js";
+import type { AppContext } from "../context/appContext.js";
 
-class StatsService {
+export default class StatsService {
 
-  private db = mongodbConnection.getDatabase();
+  async getDashboardStats(appContext: AppContext) {
 
-  async getDashboardStats() {
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<DashboardStats>(CACHE_KEYS.DASHBOARD_STATS);
     if (cacheData !== null) return cacheData;
 
-    const result = await this.db.collection<DashboardStats>(COLLECTIONS.DASHBOARD_STATS).findOne({});
+    const result = await db.collection<DashboardStats>(COLLECTIONS.DASHBOARD_STATS).findOne({});
 
     if (result !== null) {
       await cacheHandler.set(CACHE_KEYS.DASHBOARD_STATS, result);
@@ -28,12 +22,15 @@ class StatsService {
     return result;
   };
 
-  async getMostLikedPosts() {
+  async getMostLikedPosts(appContext: AppContext) {
+
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<Posts[]>(CACHE_KEYS.MOST_LIKED_POSTS);
     if (cacheData !== null) return cacheData;
 
-    const result = await this.db.collection<Posts>(COLLECTIONS.POSTS)
+    const result = await db.collection<Posts>(COLLECTIONS.POSTS)
       .find({})
       .sort({ like_count: -1 })
       .limit(10)
@@ -44,12 +41,15 @@ class StatsService {
     return result;
   };
 
-  async getMostRepostedPosts() {
+  async getMostRepostedPosts(appContext: AppContext) {
+
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<Posts[]>(CACHE_KEYS.MOST_REPOSTED_POSTS);
     if (cacheData !== null) return cacheData;
 
-    const result = await this.db.collection<Posts>(COLLECTIONS.POSTS)
+    const result = await db.collection<Posts>(COLLECTIONS.POSTS)
       .find({})
       .sort({ repost_count: -1 })
       .limit(10)
@@ -60,12 +60,15 @@ class StatsService {
     return result;
   };
 
-  async getActivityPerMinute() {
+  async getActivityPerMinute(appContext: AppContext) {
+
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<ActivityPerMinute[]>(CACHE_KEYS.ACTIVITY_PER_MINUTE);
     if (cacheData !== null) return cacheData;
 
-    const result = await this.db.collection<ActivityPerMinute>(COLLECTIONS.ACTIVITY_PER_MINUTE)
+    const result = await db.collection<ActivityPerMinute>(COLLECTIONS.ACTIVITY_PER_MINUTE)
       .find({})
       .sort({ _id: -1 })
       .limit(60)
@@ -77,12 +80,15 @@ class StatsService {
     return activity;
   };
 
-  async getKeywords() {
+  async getKeywords(appContext: AppContext) {
+
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<TrendingKeywords[]>(CACHE_KEYS.TRENDING_KEYWORDS);
     if (cacheData !== null) return cacheData;
 
-    const latestHour = await this.db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
+    const latestHour = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
@@ -93,7 +99,7 @@ class StatsService {
       return []
     };
 
-    const result = await this.db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
+    const result = await db.collection<TrendingKeywords>(COLLECTIONS.TRENDING_KEYWORDS)
       .find({ start: latestHour[0].start })
       .sort({ post_count: -1 })
       .limit(10)
@@ -104,12 +110,15 @@ class StatsService {
     return result;
   };
 
-  async getHashtags() {
+  async getHashtags(appContext: AppContext) {
+
+    const db = appContext.mongodb.getDatabase();
+    const cacheHandler = appContext.cache;
 
     const cacheData = await cacheHandler.get<TrendingHashtags[]>(CACHE_KEYS.TRENDING_HASHTAGS);
     if (cacheData !== null) return cacheData;
 
-    const latestHour = await this.db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
+    const latestHour = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
       .find({})
       .sort({ start: -1 })
       .limit(1)
@@ -120,7 +129,7 @@ class StatsService {
       return []
     };
 
-    const result = await this.db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
+    const result = await db.collection<TrendingHashtags>(COLLECTIONS.TRENDING_HASHTAGS)
       .find({ start: latestHour[0].start })
       .sort({ post_count: -1 })
       .limit(10)
@@ -131,5 +140,3 @@ class StatsService {
     return result;
   };
 };
-
-export default new StatsService();

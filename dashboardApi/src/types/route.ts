@@ -1,7 +1,22 @@
-import type { Context } from "hono";
-
-export interface RouteConfig {
-  path: string,
-  method: "GET" | "POST" | "DELETE" | "PUT" | "PATCH",
-  handler: (c: Context) => Promise<unknown>;
-}
+export type RouteConfig =
+  | {
+    path: string,
+    method: "GET" | "POST" | "DELETE" | "PUT" | "PATCH",
+    controller: "StatsController",
+    handler:
+    | "getDashboardStats"
+    | "getMostLikedPosts"
+    | "getMostRepostedPosts"
+    | "getActivityPerMinute"
+    | "getKeywords"
+    | "getHashtags"
+  }
+  | {
+    path: string,
+    method: "GET" | "POST" | "DELETE" | "PUT" | "PATCH",
+    controller: "PipelineController";
+    handler:
+    | "getDocumentCount"
+    | "getUnsyncedRows"
+    | "getLastSeq"
+  };

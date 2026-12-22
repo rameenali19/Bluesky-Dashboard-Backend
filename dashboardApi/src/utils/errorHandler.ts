@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import logger from "../config/logger.js";
 
-class ErrorHandler {
+export default class ErrorHandler {
 
   handler(err: unknown, c: Context) {
 
@@ -25,5 +25,3 @@ class ErrorHandler {
   }
 
 }
-
-export default new ErrorHandler();

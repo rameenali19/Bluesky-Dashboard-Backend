@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server'
 import { type Context, Hono } from 'hono'
 import requestLogger from './middleware/logger.js'
 import cors from './middleware/cors.js'
-import errorHandler from './utils/errorHandler.js'
+import ErrorHandler from './utils/errorHandler.js'
 import RedisConnection from './config/redis.js'
 import PostgresConnection from './config/postgresql.js'
 import MongodbConnection from './config/mongodb.js'
@@ -14,6 +14,7 @@ const postgresConnection = new PostgresConnection();
 const mongodbConnection = new MongodbConnection();
 const redisConnection = new RedisConnection();
 const cacheHandler = new CacheHandler(redisConnection);
+const errorHandler = new ErrorHandler();
 
 const appContext: AppContext = {
   postgres: postgresConnection,

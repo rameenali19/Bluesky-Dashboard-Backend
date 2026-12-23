@@ -16,23 +16,23 @@ interface Posts {
 export default class InteractionRepository {
 
   async updateInteractionCounts(data: any[], session: ClientSession,
-    table: "like_count" | "repost_count", AppContext: AppContext, dependencies: Dependencies): Promise<void> {
+    table: "like_count" | "repost_count", appContext: AppContext, dependencies: Dependencies): Promise<void> {
 
     if (!data.length) return;
 
-    const mongodbConnection = AppContext.mongodb;
+    const mongodbConnection = appContext.mongodb;
     const db = mongodbConnection.getDatabase();
     const { postsRepository, statsRepository } = dependencies;
     try {
 
       const uniqueUri = [...new Set(data.map((d) => d.target_post_uri))];
 
-      const posts = await postsRepository.fetchPostsByUris(uniqueUri, AppContext);
+      const posts = await postsRepository.fetchPostsByUris(uniqueUri, appContext);
 
-      const insertedPosts = await postsRepository.upsertPosts(posts, session, AppContext);
+      const insertedPosts = await postsRepository.upsertPosts(posts, session, appContext);
 
       if (insertedPosts) {
-        await statsRepository.updateDashboardStats("posts", insertedPosts, session, AppContext)
+        await statsRepository.updateDashboardStats("posts", insertedPosts, session, appContext)
       }
 
       const countMap = new Map<string, number>();
@@ -63,12 +63,12 @@ export default class InteractionRepository {
     }
   }
 
-  async markInteractionsAsSynced(data: any[], table: "likes" | "reposts", AppContext: AppContext): Promise<void> {
+  async markInteractionsAsSynced(data: any[], table: "likes" | "reposts", appContext: AppContext): Promise<void> {
 
     if (!data.length) return;
 
     try {
-      const postgresConnection = AppContext.postgres;
+      const postgresConnection = appContext.postgres;
       const pool = postgresConnection.getPool();
       const id = data.map((d) => d.id)
 
@@ -87,10 +87,10 @@ export default class InteractionRepository {
   }
 
 
-  async fetchUnsyncedLikes(AppContext: AppContext) {
+  async fetchUnsyncedLikes(appContext: AppContext) {
 
     try {
-      const postgresConnection = AppContext.postgres;
+      const postgresConnection = appContext.postgres;
       const pool = postgresConnection.getPool();
 
       const likes = await pool.query(`
@@ -128,10 +128,10 @@ export default class InteractionRepository {
   }
 
 
-  async fetchUnsyncedReposts(AppContext: AppContext) {
+  async fetchUnsyncedReposts(appContext: AppContext) {
 
     try {
-      const postgresConnection = AppContext.postgres;
+      const postgresConnection = appContext.postgres;
       const pool = postgresConnection.getPool();
 
       const reposts = await pool.query(`

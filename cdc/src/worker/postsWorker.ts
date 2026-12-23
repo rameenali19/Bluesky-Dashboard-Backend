@@ -3,12 +3,11 @@ import { WORKER_CONCURRENCY } from "../constants/cdc.js";
 import type { ConnectionOptions } from "bullmq";
 import { QUEUE_NAMES } from "../constants/queue.js";
 import logger from "../config/logger.js";
-import PostsJob from "../jobs/postsJob.js";
 import type { AppContext } from "../types/appContext.js";
 import type { Dependencies } from "../types/dependencies.js";
 
 function createPostsWorker(connection: ConnectionOptions, appContext: AppContext, dependencies: Dependencies): Worker {
-  const postsJob = new PostsJob();
+  const postsJob = dependencies.postsJob;
   return new Worker(QUEUE_NAMES.POSTS, async (job) => {
 
     try {

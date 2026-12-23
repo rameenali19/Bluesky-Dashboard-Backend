@@ -13,6 +13,9 @@ import KeywordsRepository from "./repositories/keywordsRepository.js";
 import StatsRepository from "./repositories/statsRepository.js";
 import InteractionsRepository from "./repositories/interactionsRepository.js";
 import PostsRepository from "./repositories/postsRepository.js";
+import LikesJob from "./jobs/likesJob.js";
+import RepostsJob from "./jobs/repostsJob.js";
+import PostsJob from "./jobs/postsJob.js";
 
 // Prevent multiple shutdown operations from running simultaneously.
 let shutdownPromise: Promise<void> | null = null;
@@ -25,6 +28,9 @@ const keywordsRepository = new KeywordsRepository();
 const statsRepository = new StatsRepository();
 const interactionsRepository = new InteractionsRepository();
 const postsRepository = new PostsRepository();
+const likesJob = new LikesJob();
+const repostsJob = new RepostsJob();
+const postsJob = new PostsJob();
 
 const appContext: AppContext = {
   postgres: postgresConnection,
@@ -39,6 +45,9 @@ const dependencies = {
   statsRepository,
   interactionsRepository,
   postsRepository,
+  likesJob,
+  repostsJob,
+  postsJob,
 };
 
 async function shutdown(): Promise<void> {

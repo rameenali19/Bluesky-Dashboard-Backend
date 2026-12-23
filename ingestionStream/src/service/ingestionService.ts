@@ -94,8 +94,6 @@ export async function IngestionService(appContext: AppContext, dependencies: Dep
             'Jetstream reconnecting'
           );
         },
-
-        shouldReconnect: () => true,
       }),
     })) {
 

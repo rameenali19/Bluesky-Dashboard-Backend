@@ -1,41 +1,6 @@
-import type { Queue } from "bullmq";
-import queueService from "../queues/queueService.js";
-import { MAX_ATTEMPTS, RETRY_DELAY_MS, SCHEDULE_CRON, BACKOFF_TYPE } from "../constants/cdc.js";
+import type { AppContext } from "../types/appContext.js";
+import type { Dependencies } from "../types/dependencies.js";
 
 export default abstract class Job {
-
-  protected queue: Queue;
-
-  constructor(queueName: string) {
-    this.queue = queueService.getQueue(queueName);
-  }
-
-  protected async addJob(
-    schedulerId: string,
-    jobName: string,
-    data: object
-  ): Promise<void> {
-
-    await this.queue.upsertJobScheduler(
-      schedulerId,
-      {
-        pattern: SCHEDULE_CRON
-      },
-      {
-        name: jobName,
-        data,
-        opts: {
-          attempts: MAX_ATTEMPTS,
-          backoff: {
-            type: BACKOFF_TYPE,
-            delay: RETRY_DELAY_MS
-          },
-          removeOnComplete: true,
-          removeOnFail: true
-        }
-      }
-    );
-  }
-
-  abstract schedule(): Promise<void>;
+  abstract execute(appContext: AppContext, dependencies: Dependencies): Promise<void>;
 }

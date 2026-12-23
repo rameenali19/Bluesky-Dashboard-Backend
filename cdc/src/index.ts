@@ -6,17 +6,39 @@ import queueService from "./queues/queueService.js";
 import queueWorkers from "./worker/queueWorker.js";
 import scheduler from "./schedulers/scheduler.js";
 import type { AppContext } from "./types/appContext.js";
+import type { Dependencies } from "./types/dependencies.js";
+import ActivityRepository from "./repositories/activityRepository.js";
+import HashtagsRepository from "./repositories/hashtagsRepository.js";
+import KeywordsRepository from "./repositories/keywordsRepository.js";
+import StatsRepository from "./repositories/statsRepository.js";
+import InteractionsRepository from "./repositories/interactionsRepository.js";
+import PostsRepository from "./repositories/postsRepository.js";
 
 // Prevent multiple shutdown operations from running simultaneously.
 let shutdownPromise: Promise<void> | null = null;
 const postgresConnection = new PostgresConnection();
 const mongodbConnection = new MongoDBConnection();
 const redisClient = new RedisClient();
+const activityRepository = new ActivityRepository();
+const hashtagsRepository = new HashtagsRepository();
+const keywordsRepository = new KeywordsRepository();
+const statsRepository = new StatsRepository();
+const interactionsRepository = new InteractionsRepository();
+const postsRepository = new PostsRepository();
 
 const appContext: AppContext = {
   postgres: postgresConnection,
   mongodb: mongodbConnection,
   redis: redisClient,
+};
+
+const dependencies = {
+  activityRepository,
+  hashtagsRepository,
+  keywordsRepository,
+  statsRepository,
+  interactionsRepository,
+  postsRepository,
 };
 
 async function shutdown(): Promise<void> {
@@ -101,7 +123,7 @@ async function start(): Promise<void> {
     await redisClient.connect();
     queueService.initialize();
 
-    queueWorkers.initialize();
+    queueWorkers.initialize(appContext, dependencies);
 
     await scheduler.initialize();
 

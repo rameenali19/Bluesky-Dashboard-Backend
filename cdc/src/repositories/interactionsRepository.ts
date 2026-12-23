@@ -1,10 +1,8 @@
-import mongodbConnection from "../config/mongodb.js";
 import type { ClientSession } from "mongodb";
-import statsRepository from "./statsRepository.js";
-import postsRepository from "./postsRepository.js";
-import postgresConnection from "../config/postgresql.js";
 import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
 import logger from "../config/logger.js";
+import type { AppContext } from "../types/appContext.js";
+import type { Dependencies } from "../types/dependencies.js";
 
 interface Posts {
   _id: string,
@@ -15,23 +13,26 @@ interface Posts {
   updated_at: Date
 }
 
-class InteractionRepository {
+export default class InteractionRepository {
 
   async updateInteractionCounts(data: any[], session: ClientSession,
-    table: "like_count" | "repost_count") {
+    table: "like_count" | "repost_count", AppContext: AppContext, dependencies: Dependencies): Promise<void> {
 
     if (!data.length) return;
+
+    const mongodbConnection = AppContext.mongodb;
     const db = mongodbConnection.getDatabase();
+    const { postsRepository, statsRepository } = dependencies;
     try {
 
       const uniqueUri = [...new Set(data.map((d) => d.target_post_uri))];
 
-      const posts = await postsRepository.fetchPostsByUris(uniqueUri);
+      const posts = await postsRepository.fetchPostsByUris(uniqueUri, AppContext);
 
-      const insertedPosts = await postsRepository.upsertPosts(posts, session);
+      const insertedPosts = await postsRepository.upsertPosts(posts, session, AppContext);
 
       if (insertedPosts) {
-        await statsRepository.updateDashboardStats("posts", insertedPosts, session)
+        await statsRepository.updateDashboardStats("posts", insertedPosts, session, AppContext)
       }
 
       const countMap = new Map<string, number>();
@@ -62,11 +63,12 @@ class InteractionRepository {
     }
   }
 
-  async markInteractionsAsSynced(data: any[], table: "likes" | "reposts") {
+  async markInteractionsAsSynced(data: any[], table: "likes" | "reposts", AppContext: AppContext): Promise<void> {
 
     if (!data.length) return;
 
     try {
+      const postgresConnection = AppContext.postgres;
       const pool = postgresConnection.getPool();
       const id = data.map((d) => d.id)
 
@@ -85,9 +87,10 @@ class InteractionRepository {
   }
 
 
-  async fetchUnsyncedLikes() {
+  async fetchUnsyncedLikes(AppContext: AppContext) {
 
     try {
+      const postgresConnection = AppContext.postgres;
       const pool = postgresConnection.getPool();
 
       const likes = await pool.query(`
@@ -125,9 +128,10 @@ class InteractionRepository {
   }
 
 
-  async fetchUnsyncedReposts() {
+  async fetchUnsyncedReposts(AppContext: AppContext) {
 
     try {
+      const postgresConnection = AppContext.postgres;
       const pool = postgresConnection.getPool();
 
       const reposts = await pool.query(`
@@ -166,6 +170,3 @@ class InteractionRepository {
   }
 
 }
-
-const interactionRepository = new InteractionRepository();
-export default interactionRepository;

@@ -1,18 +1,37 @@
 import Job from "./job.js";
-import { QUEUE_NAMES } from "../constants/queue.js";
-import { JOB_NAMES, SCHEDULER_IDS, JOB_TYPES } from "../constants/jobs.js";
+import type { Dependencies } from "../types/dependencies.js";
+import type { AppContext } from "../types/appContext.js";
 
 export default class RepostsJob extends Job {
 
-  constructor() {
-    super(QUEUE_NAMES.REPOSTS);
-  }
+  async execute(appContext: AppContext, dependencies: Dependencies): Promise<void> {
 
-  async schedule(): Promise<void> {
-    await this.addJob(
-      SCHEDULER_IDS.REPOSTS,
-      JOB_NAMES.REPOSTS,
-      { type: JOB_TYPES.REPOSTS }
-    );
+    const mongodbConnection = appContext.mongodb;
+    const client = mongodbConnection.getClient();
+
+    const { interactionsRepository, statsRepository, activityRepository } = dependencies;
+
+    const reposts = await interactionsRepository.fetchUnsyncedReposts(appContext);
+
+    if (!reposts?.length) return;
+
+    const session = client.startSession();
+
+    try {
+      await session.withTransaction(async () => {
+
+        await interactionsRepository.updateInteractionCounts(reposts, session, "repost_count", appContext, dependencies);
+
+        await statsRepository.updateDashboardStats("reposts", reposts.length, session, appContext);
+
+        await activityRepository.updateActivityPerMinute(reposts, "reposts", session, appContext);
+
+      });
+
+      await interactionsRepository.markInteractionsAsSynced(reposts, "reposts", appContext);
+    }
+    finally {
+      await session.endSession();
+    }
   }
 }

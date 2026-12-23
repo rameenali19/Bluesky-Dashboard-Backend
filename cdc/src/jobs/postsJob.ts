@@ -1,18 +1,42 @@
 import Job from "./job.js";
-import { QUEUE_NAMES } from "../constants/queue.js";
-import { JOB_NAMES, SCHEDULER_IDS, JOB_TYPES } from "../constants/jobs.js";
+import type { AppContext } from "../types/appContext.js";
+import type { Dependencies } from "../types/dependencies.js";
 
 export default class PostsJob extends Job {
 
-  constructor() {
-    super(QUEUE_NAMES.POSTS);
+  async execute(appContext: AppContext, dependencies: Dependencies): Promise<void> {
+
+    const mongodbConnection = appContext.mongodb;
+    const client = mongodbConnection.getClient();
+
+    const { postsRepository, statsRepository, activityRepository, hashtagsRepository, keywordsRepository } = dependencies;
+
+    const posts = await postsRepository.fetchUnsyncedPosts(appContext);
+
+    if (!posts?.length) return;
+
+    const session = client.startSession();
+
+    try {
+      await session.withTransaction(async () => {
+
+        const postsInserted = await postsRepository.upsertPosts(posts, session, appContext);
+
+        await statsRepository.updateDashboardStats("posts", postsInserted, session, appContext);
+
+        await activityRepository.updateActivityPerMinute(posts, "posts", session, appContext);
+
+        await keywordsRepository.updateTrendingKeywords(posts, session, appContext);
+
+        await hashtagsRepository.updateTrendingHashtags(posts, session, appContext);
+      })
+
+      await postsRepository.markPostsAsSynced(posts, appContext);
+    }
+    finally {
+      await session.endSession();
+    }
+
   }
 
-  async schedule(): Promise<void> {
-    await this.addJob(
-      SCHEDULER_IDS.POSTS,
-      JOB_NAMES.POSTS,
-      { type: JOB_TYPES.POSTS }
-    );
-  }
 }

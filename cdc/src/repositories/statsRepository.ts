@@ -1,5 +1,5 @@
-import mongodbConnection from "../config/mongodb.js";
 import type { ClientSession } from "mongodb"
+import type { AppContext } from "../types/appContext.js";
 import logger from "../config/logger.js";
 
 interface DashboardStats {
@@ -9,11 +9,13 @@ interface DashboardStats {
   reposts: number
 }
 
-class StatsRepository {
+export default class StatsRepository {
 
-  async updateDashboardStats(table: "posts" | "likes" | "reposts", count: number, session: ClientSession) {
+  async updateDashboardStats(table: "posts" | "likes" | "reposts", count: number, session: ClientSession, AppContext: AppContext): Promise<void> {
 
     if (count === 0) return;
+
+    const mongodbConnection = AppContext.mongodb;
     const db = mongodbConnection.getDatabase();
     try {
 
@@ -35,6 +37,3 @@ class StatsRepository {
   }
 
 }
-
-const statsRepository = new StatsRepository();
-export default statsRepository;

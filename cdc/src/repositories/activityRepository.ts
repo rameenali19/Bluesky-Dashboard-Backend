@@ -1,6 +1,6 @@
 import type { ClientSession } from "mongodb";
-import mongodbConnection from "../config/mongodb.js";
 import logger from "../config/logger.js";
+import type { AppContext } from "../types/appContext.js";
 interface Activity {
   _id: Date,
   posts: number,
@@ -9,10 +9,12 @@ interface Activity {
   total_activity: number
 }
 
-class ActivityRepository {
+export default class ActivityRepository {
 
-  async updateActivityPerMinute(data: any[], table: "posts" | "likes" | "reposts", session: ClientSession) {
+  async updateActivityPerMinute(data: any[], table: "posts" | "likes" | "reposts", session: ClientSession, AppContext: AppContext): Promise<void> {
     if (!data.length) return;
+    
+    const mongodbConnection = AppContext.mongodb;
     const db = mongodbConnection.getDatabase();
     try {
 
@@ -53,6 +55,3 @@ class ActivityRepository {
   }
 
 }
-
-const activityRepository = new ActivityRepository();
-export default activityRepository;

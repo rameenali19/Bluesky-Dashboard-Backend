@@ -1,19 +1,20 @@
-import PostsJob from "../jobs/postsJob.js";
-import LikesJob from "../jobs/likesJob.js";
-import RepostsJob from "../jobs/repostsJob.js";
+import LikesProducer from "../producer/likesProducer.js";
+import PostsProducer from "../producer/postsProducer.js";
+import RepostsProducer from "../producer/repostsProducer.js";
 
 class Scheduler {
 
   async initialize(): Promise<void> {
 
-    const postsJob = new PostsJob();
-    const likesJob = new LikesJob();
-    const repostsJob = new RepostsJob();
+    const postsProducer = new PostsProducer();
+    const likesProducer = new LikesProducer();
+    const repostsProducer = new RepostsProducer();
+
 
     await Promise.all([
-      postsJob.schedule(),
-      likesJob.schedule(),
-      repostsJob.schedule()
+      postsProducer.schedule(),
+      likesProducer.schedule(),
+      repostsProducer.schedule()
     ]);
 
   }

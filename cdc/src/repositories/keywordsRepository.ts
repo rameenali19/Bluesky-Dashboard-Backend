@@ -1,8 +1,8 @@
 import type { ClientSession } from "mongodb";
-import mongodbConnection from "../config/mongodb.js";
 import { extractKeywords } from "yake-ts";
 import { franc } from "franc";
 import logger from "../config/logger.js";
+import type { AppContext } from "../types/appContext.js";
 
 interface Keywords {
   keyword: string,
@@ -11,11 +11,13 @@ interface Keywords {
   post_count: number
 }
 
-class KeywordsRepository {
+export default class KeywordsRepository {
 
-  async updateTrendingKeywords(posts: any[], session: ClientSession) {
+  async updateTrendingKeywords(posts: any[], session: ClientSession, AppContext: AppContext): Promise<void> {
 
     if (!posts.length) return;
+
+    const mongodbConnection = AppContext.mongodb;
     const db = mongodbConnection.getDatabase();
     try {
 
@@ -89,6 +91,3 @@ class KeywordsRepository {
 
 
 }
-
-const keywordsRepository = new KeywordsRepository();
-export default keywordsRepository;

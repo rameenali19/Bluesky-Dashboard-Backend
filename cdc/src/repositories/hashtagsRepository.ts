@@ -1,6 +1,6 @@
 import type { ClientSession } from "mongodb";
-import mongodbConnection from "../config/mongodb.js";
 import logger from "../config/logger.js";
+import type { AppContext } from "../types/appContext.js";
 
 interface Hashtags {
   hashtag: string,
@@ -9,11 +9,13 @@ interface Hashtags {
   post_count: number
 }
 
-class HashtagsRepository {
+export default class HashtagsRepository {
 
-  async updateTrendingHashtags(posts: any[], session: ClientSession) {
+  async updateTrendingHashtags(posts: any[], session: ClientSession, AppContext: AppContext): Promise<void> {
 
     if (!posts.length) return;
+
+    const mongodbConnection = AppContext.mongodb;
     const db = mongodbConnection.getDatabase();
     try {
 
@@ -92,8 +94,4 @@ class HashtagsRepository {
     }
   };
 
-
 }
-
-const hashtagsRepository = new HashtagsRepository();
-export default hashtagsRepository;

@@ -1,8 +1,7 @@
-import postgresConnection from "../config/postgresql.js";
 import { BATCH_SIZE, QUEUE_TIMEOUT_MIN } from "../constants/cdc.js";
-import mongodbConnection from "../config/mongodb.js";
 import type { ClientSession } from "mongodb"
 import logger from "../config/logger.js";
+import type { AppContext } from "../types/appContext.js";
 
 interface Posts {
   _id: string,
@@ -13,11 +12,13 @@ interface Posts {
   updated_at: Date
 }
 
-class PostsRepository {
+export default class PostsRepository {
 
-  async fetchUnsyncedPosts() {
+  async fetchUnsyncedPosts(AppContext: AppContext) {
 
     try {
+
+      const postgresConnection = AppContext.postgres;
       const pool = postgresConnection.getPool();
 
       const posts = await pool.query(`
@@ -52,11 +53,12 @@ class PostsRepository {
   }
 
 
-  async fetchPostsByUris(postUri: string[]) {
+  async fetchPostsByUris(postUri: string[], AppContext: AppContext) {
 
     if (!postUri.length) return [];
 
     try {
+      const postgresConnection = AppContext.postgres;
       const pool = postgresConnection.getPool();
       const posts = await pool.query(`
       SELECT * 
@@ -75,11 +77,12 @@ class PostsRepository {
     }
   }
 
-  async markPostsAsSynced(data: any[]) {
+  async markPostsAsSynced(data: any[], AppContext: AppContext): Promise<void> {
 
     if (!data.length) return;
 
     try {
+      const postgresConnection = AppContext.postgres;
       const pool = postgresConnection.getPool();
       const post_uri = data.map((d) => d.post_uri)
 
@@ -99,9 +102,11 @@ class PostsRepository {
   };
 
 
-  async upsertPosts(posts: any[], session: ClientSession) {
+  async upsertPosts(posts: any[], session: ClientSession, AppContext: AppContext): Promise<number> {
 
     if (!posts.length) return 0;
+
+    const mongodbConnection = AppContext.mongodb;
     const db = mongodbConnection.getDatabase();
     try {
       const operations = posts.map((p) => ({
@@ -133,6 +138,3 @@ class PostsRepository {
   }
 
 }
-
-const postsRepository = new PostsRepository();
-export default postsRepository;

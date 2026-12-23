@@ -1,10 +1,6 @@
 import type { Queue } from "bullmq";
 import queueService from "../queues/queueService.js";
-import {
-  MAX_ATTEMPTS,
-  RETRY_DELAY_MS,
-  SCHEDULE_CRON
-} from "../constants/cdc.js";
+import { MAX_ATTEMPTS, RETRY_DELAY_MS, SCHEDULE_CRON, BACKOFF_TYPE } from "../constants/cdc.js";
 
 export default abstract class Job {
 
@@ -31,7 +27,7 @@ export default abstract class Job {
         opts: {
           attempts: MAX_ATTEMPTS,
           backoff: {
-            type: "exponential",
+            type: BACKOFF_TYPE,
             delay: RETRY_DELAY_MS
           },
           removeOnComplete: true,

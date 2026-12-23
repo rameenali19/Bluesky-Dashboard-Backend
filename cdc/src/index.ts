@@ -5,6 +5,7 @@ import logger from "./config/logger.js";
 import queueService from "./queues/queueService.js";
 import queueWorkers from "./worker/queueWorker.js";
 import scheduler from "./schedulers/scheduler.js";
+import type { AppContext } from "./types/appContext.js";
 
 // Prevent multiple shutdown operations from running simultaneously.
 let shutdownPromise: Promise<void> | null = null;
@@ -12,7 +13,7 @@ const postgresConnection = new PostgresConnection();
 const mongodbConnection = new MongoDBConnection();
 const redisClient = new RedisClient();
 
-const appContext = {
+const appContext: AppContext = {
   postgres: postgresConnection,
   mongodb: mongodbConnection,
   redis: redisClient,

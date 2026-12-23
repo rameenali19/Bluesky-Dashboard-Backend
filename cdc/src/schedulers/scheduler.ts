@@ -1,6 +1,6 @@
-import LikesProducer from "../producer/likesProducer.js";
-import PostsProducer from "../producer/postsProducer.js";
-import RepostsProducer from "../producer/repostsProducer.js";
+import LikesProducer from "../producers/likesProducer.js";
+import PostsProducer from "../producers/postsProducer.js";
+import RepostsProducer from "../producers/repostsProducer.js";
 
 class Scheduler {
 

@@ -1,14 +1,15 @@
 import { Queue } from "bullmq";
 import { QUEUE_NAMES } from "../constants/queue.js";
-import redisClient from "../config/redis.js";
+import type { AppContext } from "../types/appContext.js";
 
 class QueueService {
 
   private queues: Map<string, Queue> = new Map();
 
-  initialize(): void {
+  initialize(appContext: AppContext): void {
     if (this.queues.size > 0) return;
 
+    const redisClient = appContext.redis;
     const connection = redisClient.getRedisConfig();
 
     for (const queueName of Object.values(QUEUE_NAMES)) {

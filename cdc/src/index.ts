@@ -121,7 +121,7 @@ async function start(): Promise<void> {
     await postgresConnection.connect();
     await mongodbConnection.connect();
     await redisClient.connect();
-    queueService.initialize();
+    queueService.initialize(appContext);
 
     queueWorkers.initialize(appContext, dependencies);
 

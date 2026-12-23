@@ -1,6 +1,5 @@
 import { Jetstream, type CursorStore, websocketTransport } from '@bsky/jetstream';
 import batchProcessor from '../batchProcessor/batchProcessor.js';
-import IngestionStateRepository from '../repositories/ingestionStateRepository.js';
 import { FLUSH_INTERVAL, BATCH_SIZE } from '../constants/ingestion.js';
 import logger from '../config/logger.js';
 import type { AppContext } from '../types/appContext.js';
@@ -19,7 +18,9 @@ export async function IngestionService(appContext: AppContext, dependencies: Dep
   const jetstream = new Jetstream(jetstreamURL);
   const abortController = new AbortController();
 
-  let sequence: number | undefined = await dependencies.ingestionStateRepository.getCursor(appContext);
+  let sequence: number | undefined =
+    await dependencies.ingestionStateRepository.getCursor(appContext);
+
   let insertionPromise: Promise<boolean> | null = null;
   let stopping = false;
   let stopPromise: Promise<void> | null = null;
@@ -94,10 +95,8 @@ export async function IngestionService(appContext: AppContext, dependencies: Dep
           );
         },
 
-        shouldReconnect: (err: Error, { attempt }: { attempt: number }) =>
-          attempt < 20,
+        shouldReconnect: () => true,
       }),
-
     })) {
 
       if (stopping) break;
@@ -125,36 +124,32 @@ export async function IngestionService(appContext: AppContext, dependencies: Dep
       clearInterval(flushInterval);
       abortController.abort();
 
-      let streamError: unknown;
-
+      // Wait for the stream to finish.
+      // Do not rethrow an already-handled stream error.
       try {
         await stream;
       }
-      catch (error) {
-        streamError = error;
+      catch {
+        // Stream failure is handled by index.ts.
       }
-
+      // Wait for any ongoing database insertion.
       if (insertionPromise) {
         await insertionPromise;
       }
-
+      // Flush remaining events before PostgreSQL disconnects.
       while (eventArr.length > 0) {
         const successful = await insert(BATCH_SIZE);
 
         if (!successful) {
           throw new Error('Could not flush remaining ingestion events');
         }
-      }
 
-      if (streamError) {
-        throw streamError;
       }
 
     })();
 
     return stopPromise;
   }
-
   return {
     stop,
     done: stream

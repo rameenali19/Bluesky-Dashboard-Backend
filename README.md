@@ -10,7 +10,7 @@ The **Bluesky Dashboard** is designed to collect live public activity from Blues
 
 Instead of making dashboard requests process large amounts of raw social media data every time, the system separates data ingestion, synchronization, and analytics delivery into independent services.
 
-The backend uses a three-service architecture:
+The backend follows a three-service architecture:
 
 1. **Ingestion Stream** — Collects live events from Bluesky Jetstream and stores them in PostgreSQL.
 2. **CDC (Change Data Capture)** — Synchronizes data from PostgreSQL to MongoDB using background workers.
@@ -28,51 +28,32 @@ The backend is divided into three independently running services, each responsib
 flowchart TD
     A["Bluesky Platform"] --> B["Bluesky Jetstream"]
 
-    subgraph Backend["Bluesky Dashboard Backend"]
-        subgraph Ingestion["1. Ingestion Stream"]
-            C["Jetstream WebSocket Connection"]
-            D["Event Processing"]
-            E["Batching and Validation"]
-            C --> D --> E
-        end
-
-        subgraph Storage["Primary Database"]
-            F[("PostgreSQL")]
-        end
-
-        subgraph CDC["2. Change Data Capture"]
-            G["Sync Scheduler"]
-            H["BullMQ Queue"]
-            I["CDC Workers"]
-            G --> H --> I
-        end
-
-        subgraph Analytics["Analytics Database"]
-            J[("MongoDB")]
-        end
-
-        subgraph API["3. Dashboard API"]
-            K["Hono API"]
-            L["Analytics Queries"]
-            M["Redis Cache"]
-            K --> L
-            L <--> M
-        end
+    subgraph Ingestion["1. Ingestion Stream"]
+        C["WebSocket Connection"] --> D["Event Processing"]
+        D --> E["Batching and Validation"]
     end
 
     B --> C
-    E --> F
+    E --> F[("PostgreSQL<br/>Primary Database")]
+
+    subgraph CDC["2. Change Data Capture"]
+        G["Sync Scheduler"] --> H["BullMQ Queue"]
+        H --> I["CDC Workers"]
+    end
+
     F --> G
     I <--> F
-    I --> J
-    J --> L
-    H <--> R[("Redis")]
-    K <--> R
+    I --> J[("MongoDB<br/>Analytics Database")]
 
+    subgraph API["3. Dashboard API"]
+        K["Hono API"] --> L["Analytics Queries"]
+        L <--> M[("Redis Cache")]
+    end
+
+    J --> L
+    H <--> R[("Redis<br/>Job Queue")]
     L --> N["Dashboard Response"]
     N --> O["Bluesky Dashboard Frontend"]
-
-    style Backend fill:#f5f5f5,stroke:#777
 ```
 
 ### Data Flow
@@ -115,7 +96,9 @@ Its responsibilities include:
 - Handling reconnection and retry logic.
 - Managing graceful shutdown and database disconnection.
 
-**Batch Processing:** Events are buffered before being written to PostgreSQL. The ingestion service flushes its buffer when it reaches 500 events or when two minutes have passed.
+**Batch Processing**
+
+Events are buffered before being written to PostgreSQL. The ingestion service flushes its buffer when it reaches 500 events or when two minutes have passed.
 
 The cursor is saved only after a successful batch write, helping prevent the ingestion process from advancing past data that has not been persisted.
 
@@ -225,9 +208,9 @@ This separation helps prevent analytical workloads from unnecessarily competing 
 
 ## 5. Redis and Background Processing
 
-Redis supports two important parts of the backend:
+Redis supports two important parts of the backend.
 
-**1. BullMQ Job Processing**
+### 1. BullMQ Job Processing
 
 The CDC service uses BullMQ to manage background synchronization jobs.
 
@@ -236,7 +219,7 @@ The CDC service uses BullMQ to manage background synchronization jobs.
 - Distributes work to workers.
 - Tracks job processing status.
 
-**2. API Caching**
+### 2. API Caching
 
 The Dashboard API uses Redis to cache frequently requested data.
 
@@ -334,7 +317,7 @@ npm install
 
 Start the infrastructure and configure the environment variables before running the backend services.
 
-Run each service in its own terminal:
+Run each service in its own terminal.
 
 **Ingestion Stream**
 
@@ -389,8 +372,6 @@ The frontend is built using SvelteKit.
 - **Asynchronous synchronization:** BullMQ allows CDC work to run in the background instead of blocking ingestion.
 - **Redis caching:** Frequently requested dashboard data can be served without repeatedly querying the databases.
 - **Independent deployment:** Each backend service can be deployed and maintained separately.
-
----
 
 ## Project Goal
 

@@ -60,25 +60,84 @@ export default class StatsService {
     return result;
   };
 
-  async getActivityPerMinute(appContext: AppContext) {
+
+  async getActivityPerMinute(appContext: AppContext, range: string = "1h") {
 
     const db = appContext.mongodb.getDatabase();
     const cacheHandler = appContext.cache;
 
-    const cacheData = await cacheHandler.get<ActivityPerMinute[]>(CACHE_KEYS.ACTIVITY_PER_MINUTE);
+    const ranges: Record<string, number> = {
+      "15m": 15,
+      "30m": 30,
+      "1h": 60,
+      "6h": 360,
+      "24h": 1440
+    };
+
+    const minutes = ranges[range];
+
+    if (!minutes) {
+      throw new Error("Invalid time range");
+    }
+
+    // Create a separate cache key for each range
+    const cacheData = await cacheHandler.get<ActivityPerMinute[]>(
+      CACHE_KEYS.ACTIVITY_PER_MINUTE
+    );
+
     if (cacheData !== null) return cacheData;
 
-    const result = await db.collection<ActivityPerMinute>(COLLECTIONS.ACTIVITY_PER_MINUTE)
-      .find({})
-      .sort({ _id: -1 })
-      .limit(60)
-      .toArray();
-    const activity = result.reverse();
+    // Calculate the time range
+    const endTime = new Date();
+    endTime.setSeconds(0, 0);
 
+    const startTime = new Date(
+      endTime.getTime() - (minutes - 1) * 60000
+    );
+
+    // Retrieve activity from MongoDB
+    const result = await db
+      .collection<ActivityPerMinute>(COLLECTIONS.ACTIVITY_PER_MINUTE)
+      .find({
+        _id: {
+          $gte: startTime,
+          $lte: endTime
+        }
+      })
+      .sort({ _id: 1 })
+      .toArray();
+
+    // Create a map of existing activity
+    const activityMap = new Map(
+      result.map(item => [item._id.getTime(), item])
+    );
+
+    // Fill missing minutes with zero activity
+    const activity = [];
+
+    for (let i = 0; i < minutes; i++) {
+
+      const timestamp = new Date(
+        startTime.getTime() + i * 60000
+      );
+
+      const existing = activityMap.get(timestamp.getTime());
+
+      activity.push({
+        timestamp: timestamp.toISOString(),
+        posts: existing?.posts ?? 0,
+        reposts: existing?.reposts ?? 0,
+        likes: existing?.likes ?? 0,
+        total_activity: existing?.total_activity ?? 0
+      });
+    }
+
+    // Save the result in Redis
     await cacheHandler.set(CACHE_KEYS.ACTIVITY_PER_MINUTE, activity);
 
     return activity;
   };
+
 
   async getKeywords(appContext: AppContext) {
 

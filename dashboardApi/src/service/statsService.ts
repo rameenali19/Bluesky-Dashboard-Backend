@@ -80,9 +80,10 @@ export default class StatsService {
       throw new Error("Invalid time range");
     }
 
+    const cacheKey = `${CACHE_KEYS.ACTIVITY_PER_MINUTE}_${range}`;
     // Create a separate cache key for each range
     const cacheData = await cacheHandler.get<ActivityPerMinute[]>(
-      CACHE_KEYS.ACTIVITY_PER_MINUTE
+      cacheKey
     );
 
     if (cacheData !== null) return cacheData;
@@ -133,7 +134,7 @@ export default class StatsService {
     }
 
     // Save the result in Redis
-    await cacheHandler.set(CACHE_KEYS.ACTIVITY_PER_MINUTE, activity);
+    await cacheHandler.set(cacheKey, activity);
 
     return activity;
   };

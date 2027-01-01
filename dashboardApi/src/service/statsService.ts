@@ -61,7 +61,7 @@ export default class StatsService {
   };
 
 
-  async getActivityPerMinute(appContext: AppContext, range: string = "24h") {
+  async getActivityPerMinute(appContext: AppContext, range: string = "1h") {
 
     const db = appContext.mongodb.getDatabase();
     const cacheHandler = appContext.cache;

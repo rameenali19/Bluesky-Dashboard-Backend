@@ -29,7 +29,7 @@ export default class StatsController {
 
   async getActivityPerMinute(c: Context, appContext: AppContext) {
 
-    const { range = "1h" } = c.req.query();
+    const { range = "24h" } = c.req.query();
 
     const result = await statsService.getActivityPerMinute(appContext, range);
     return result;

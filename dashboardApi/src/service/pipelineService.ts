@@ -79,4 +79,30 @@ export default class PipelineService {
     return lastSeq;
   };
 
+  async getPostgresRowsCount(appContext: AppContext) {
+
+    const pool = appContext.postgres.getPool();
+    const cacheHandler = appContext.cache;
+
+    const cacheData = await cacheHandler.get<{
+      posts: string;
+      likes: string;
+      reposts: string;
+    }>(CACHE_KEYS.PIPELINE_TOTAL_ROWS);
+    if (cacheData !== null) return cacheData;
+
+    const result = await pool.query(`
+      SELECT
+      (SELECT COUNT(*) FROM posts) AS posts,
+      (SELECT COUNT(*) FROM likes) AS likes,
+      (SELECT COUNT(*) FROM reposts) AS reposts
+    `);
+
+    const data = result.rows[0]
+
+    await cacheHandler.set(CACHE_KEYS.PIPELINE_TOTAL_ROWS, data);
+
+    return data;
+  }
+
 }

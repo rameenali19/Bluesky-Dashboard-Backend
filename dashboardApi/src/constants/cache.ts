@@ -7,6 +7,7 @@ export const CACHE_KEYS = {
   TRENDING_HASHTAGS: "dashboard:trending_hashtags",
   PIPELINE_DOCUMENT_COUNT: "pipeline:document-count",
   PIPELINE_UNSYNCED_ROWS: "pipeline:unsynced-rows",
-  PIPELINE_LAST_SEQ: "pipeline:last-seq"
+  PIPELINE_LAST_SEQ: "pipeline:last-seq",
+  PIPELINE_TOTAL_ROWS: "pipeline:tota-rows"
 }
 export const CACHE_TTL = 100;

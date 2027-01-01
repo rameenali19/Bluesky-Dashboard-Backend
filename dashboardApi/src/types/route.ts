@@ -19,4 +19,5 @@ export type RouteConfig =
     | "getDocumentCount"
     | "getUnsyncedRows"
     | "getLastSeq"
+    | "getPostgresRowsCount"
   };

@@ -83,7 +83,7 @@ export const routes: RouteConfig[] = [
     path: "/pipeline/rows-count",
     method: "GET",
     controller: "PipelineController",
-    handler: "getUnsyncedRows"
+    handler: "getPostgresRowsCount"
   },
 
   //Getting last sequence value from postgresql

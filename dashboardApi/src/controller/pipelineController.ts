@@ -27,4 +27,12 @@ export default class PipelineController {
 
   };
 
+  
+  async getPostgresRowsCount(c: Context, appContext: AppContext) {
+
+    const result = await pipelineService.getPostgresRowsCount(appContext);
+    return result;
+
+  };
+
 }
